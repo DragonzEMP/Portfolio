@@ -129,8 +129,11 @@
     resetIndicatorToActive();
   });
 
-  // Global click triggers crystal shatter & rebuilding!
+  // Global click triggers crystal shatter & rebuilding (skip interactive controls/project links)!
   window.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('a, button, input, textarea, select, label, .hall-card, .hall-title, .hall-nav')) {
+      return;
+    }
     if (globalTriggerShatter) {
       globalTriggerShatter(1.3);
     }
@@ -1187,18 +1190,28 @@
       { title: 'Chat-EXE',         url: 'https://chat-exe.onrender.com' },
       { title: 'Neon Snake',       url: 'https://neon-snake-swart-beta.vercel.app' },
       { title: 'UNO Online',       url: 'https://uno-six-iota.vercel.app' },
-      { title: 'Sentiment NLP',    url: 'https://github.com/DragonzEMP/YouTube-Comment-Sentiment-Analysis' },
-      { title: 'WordPress Themes', url: '#contact' },
-      { title: 'Network Systems',  url: 'https://github.com/DragonzEMP' },
+      { title: 'DeskBuddy',        url: 'https://github.com/DragonzEMP/DeskBuddy' },
+      { title: 'Lunaria',          url: 'https://github.com/DragonzEMP/Lunaria' },
+      { title: 'Gear Club',        url: 'https://github.com/DragonzEMP/Gear-Club' },
       { title: 'Sonar Radar',      url: 'https://github.com/DragonzEMP' }
     ];
+
+    // Keep card href attributes synchronized with projectData
+    cards.forEach((card, i) => {
+      if (projectData[i] && projectData[i].url) {
+        card.setAttribute('href', projectData[i].url);
+      }
+    });
 
     // --- State ---
     let current  = 0;   // target index (integer)
     let pos      = 0;   // smoothly interpolated float position
     let rafId    = null;
     let isHovered = false;
-    let isDragging = false, dragStartX = 0, dragStartPos = 0, dragDelta = 0;
+    let isPointerDown = false, isDragging = false, suppressClick = false;
+    let dragStartX = 0, dragStartPos = 0, dragDelta = 0;
+    let lastLayoutPos = NaN;
+    let forceLayout = true;
 
     // Clamp to circular index
     const wrap = (i) => ((i % s) + s) % s;
@@ -1262,7 +1275,7 @@
         card.style.transform  = `translateX(${tx.toFixed(1)}px) translateZ(${tz.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
         card.style.opacity    = Math.max(0, Math.min(1, op)).toFixed(3);
         card.style.zIndex     = String(Math.round(100 - absD * 15));
-        card.style.pointerEvents = absD > 2.8 ? 'none' : '';
+        card.style.pointerEvents = absD > 2.8 ? 'none' : 'auto';
         card.classList.toggle('front', absD < 0.5);
       });
     }
@@ -1297,7 +1310,11 @@
       pos += (current - pos) * ease;
       if (isNaN(pos)) pos = current;
 
-      applyLayout(pos);
+      if (forceLayout || isNaN(lastLayoutPos) || Math.abs(pos - lastLayoutPos) > 0.0005) {
+        applyLayout(pos);
+        lastLayoutPos = pos;
+        forceLayout = false;
+      }
 
       const snapped = wrap(Math.round(pos));
       if (snapped !== lastMeta) {
@@ -1306,6 +1323,10 @@
       }
       rafId = requestAnimationFrame(loop);
     }
+
+    window.addEventListener('resize', () => {
+      forceLayout = true;
+    }, { passive: true });
 
     // Navigate to index (shortest circular path)
     function goTo(targetIdx) {
@@ -1337,46 +1358,59 @@
       dot.addEventListener('click', (e) => { e.preventDefault(); goTo(i); });
     });
 
-    // --- Drag / swipe ---
+    // --- Drag / swipe (never call setPointerCapture on pointerdown so desktop clicks hit <a> cards!) ---
     hall.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (e.target.closest('.hall-nav') || e.target.closest('[role="tablist"] button')) return;
-      isDragging = true;
+      isPointerDown = true;
+      isDragging = false;
+      suppressClick = false;
       dragDelta = 0;
       dragStartX = e.clientX;
       dragStartPos = current;
       isHovered = true;
-      hall.setPointerCapture(e.pointerId);
+      hall.dataset.dragged = '';
     });
 
-    hall.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
+    window.addEventListener('pointermove', (e) => {
+      if (!isPointerDown) return;
       const dx = e.clientX - dragStartX;
-      dragDelta = Math.abs(dx);
+      dragDelta = Math.max(dragDelta, Math.abs(dx));
+      if (dragDelta > 8) {
+        isDragging = true;
+        hall.dataset.dragged = '1';
+      }
+      if (!isDragging) return;
       const cw = Math.max(160, getCardWidth());
       current = dragStartPos - dx / (cw * GAP_RATIO);
     }, { passive: true });
 
-    const endDrag = (e) => {
-      if (!isDragging) return;
-      isDragging = false;
-      current = Math.round(current);
-      if (hall.hasPointerCapture && e && e.pointerId && hall.hasPointerCapture(e.pointerId)) {
-        try { hall.releasePointerCapture(e.pointerId); } catch (_) {}
-      }
-      setTimeout(() => {
+    const endDrag = () => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      if (isDragging) {
+        isDragging = false;
+        current = Math.round(current);
+        suppressClick = true;
+        setTimeout(() => {
+          suppressClick = false;
+          hall.dataset.dragged = '';
+          dragDelta = 0;
+        }, 120);
+      } else {
         hall.dataset.dragged = '';
         dragDelta = 0;
-      }, 80);
+      }
     };
-    hall.addEventListener('pointerup', endDrag);
-    hall.addEventListener('pointercancel', endDrag);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
 
     // Click on a project card:
-    // If it's the front card → open its project link!
+    // If it's the front card → open its project link cleanly via native <a> or smooth anchor!
     // If it's a side card → rotate smoothly to bring it front!
     cards.forEach((card, i) => {
       card.addEventListener('click', (e) => {
-        if (hall.dataset.dragged === '1' || dragDelta > 6) {
+        if (suppressClick || hall.dataset.dragged === '1' || dragDelta > 8) {
           e.preventDefault();
           return;
         }
@@ -1384,16 +1418,18 @@
         const p = projectData[i];
         if (!p || !p.url) return;
 
-        if (card.classList.contains('front')) {
-          e.preventDefault();
+        const isFront = card.classList.contains('front') || i === wrap(Math.round(current));
+        if (isFront) {
+          e.stopPropagation();
           if (p.url.startsWith('#')) {
+            e.preventDefault();
             const targetEl = document.querySelector(p.url);
             if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
-          } else {
-            window.open(p.url, '_blank', 'noopener,noreferrer');
           }
+          // For external URLs, let the native <a href="..." target="_blank" rel="noopener noreferrer"> navigate!
         } else {
           e.preventDefault();
+          e.stopPropagation();
           goTo(i);
         }
       });
@@ -1507,24 +1543,27 @@
         { type: 'muted', text: '  clear     - Wipe terminal history' }
       ],
       about: () => [
-        { type: 'highlight', text: 'Syed Ridwan Ahmed Fahim — CSE Graduate & Web Developer' },
-        { type: 'text', text: 'Computer Science graduate with deep specialization in Data Science, ML analytics, and enterprise web architecture. Currently working remotely building resilient web applications and custom WordPress architectures.' }
+        { type: 'highlight', text: 'Syed Ridwan Ahmed Fahim — Custom Web Developer & UI Designer' },
+        { type: 'text', text: 'CSE graduate blending UI Design & Custom Web Development with Data Science, Electron/Win32 desktop apps (DeskBuddy), native Kotlin audio apps (Lunaria), and ARM64 Android reverse engineering (Gear Club).' }
       ],
       skills: () => [
         { type: 'highlight', text: 'Technical Proficiencies:' },
-        { type: 'text', text: '• Languages: Python, Java, C++, JavaScript (ES6+), SQL, HTML5/CSS3' },
-        { type: 'text', text: '• Data Science & ML: Pandas, NumPy, Scikit-learn, Matplotlib, Data Wrangling' },
-        { type: 'text', text: '• Web & Backend: React, Node.js, Express, MongoDB, RESTful APIs, WordPress' },
-        { type: 'text', text: '• Modern Workflow: Next-Gen Agentic AI IDEs, Git, Linux, WebGL Shaders' }
+        { type: 'text', text: '• Web & UI Design: Custom Websites, UI Systems, React, Node.js, HTML5/CSS3, WebGL/Three.js' },
+        { type: 'text', text: '• Desktop & Native: Electron, PixiJS v8, Win32 (koffi), uiohook-napi, Kotlin, Jetpack Compose, Media3' },
+        { type: 'text', text: '• Systems & Patching: ARM64 Assembly, Smali / Dalvik, Unity IL2CPP, Apktool, ADB' },
+        { type: 'text', text: '• Data Science & AI: Python, Pandas, NumPy, Scikit-learn, Agentic AI Workflows' }
       ],
       projects: () => [
-        { type: 'highlight', text: 'Selected Works (Scroll to #work to test the 3D Rotunda):' },
+        { type: 'highlight', text: 'Selected Works (Scroll to #work to explore the 3D Carousel):' },
         { type: 'link', text: '• Nexus Gear — E-Commerce Platform', url: 'https://nexus-gear.onrender.com' },
         { type: 'link', text: '• Brick Smasher 67 — Canvas Arcade Game', url: 'https://brick67.vercel.app' },
         { type: 'link', text: '• Retro Racing — Arcade Driving Simulation', url: 'https://retro-racing-game.vercel.app' },
         { type: 'link', text: '• Chat-EXE — Real-Time Chat Platform', url: 'https://chat-exe.onrender.com' },
         { type: 'link', text: '• Neon Snake — Modernized Classic Game', url: 'https://neon-snake-swart-beta.vercel.app' },
-        { type: 'link', text: '• UNO Online — Interactive Multiplayer Logic', url: 'https://uno-six-iota.vercel.app' }
+        { type: 'link', text: '• UNO Online — Interactive Multiplayer Logic', url: 'https://uno-six-iota.vercel.app' },
+        { type: 'link', text: '• DeskBuddy — Electron + Win32 Desktop Companion', url: 'https://github.com/DragonzEMP/DeskBuddy' },
+        { type: 'link', text: '• Lunaria — Kotlin Compose Audio & Streaming Engine', url: 'https://github.com/DragonzEMP/Lunaria' },
+        { type: 'link', text: '• Gear Club — Android 17 Smali & ARM64 IL2CPP Patch', url: 'https://github.com/DragonzEMP/Gear-Club' }
       ],
       contact: () => [
         { type: 'info', text: 'Direct channels:' },
