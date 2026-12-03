@@ -620,18 +620,26 @@
     // Expose globally so navigation & rotunda can trigger it
     globalTriggerShatter = triggerShatter;
 
-    // 6. Physics & Dynamic Motion Tracking
-    let targetX = 0, targetY = 0;
+    // 6. Physics & Dynamic Motion: DVD-Style Screen Bounce + Magnetic Cursor Attraction
     let posX = 0, posY = 0;
-    let prevPosX = 0, prevPosY = 0;
-    let velX = 0, velY = 0;
+    // Start with a smooth diagonal drift vector (px/sec)
+    let velX = 145, velY = 108;
+    let cursorX = 0, cursorY = 0;
+    let lastCursorMoveMs = -Infinity;
+    let hasBouncedWhileIdle = false;
     let rotX = 0, rotY = 0, rotZ = 0;
     let hoverState = 0;
     let targetHover = 0;
 
+    const MAGNET_ACTIVE_WINDOW_MS = 450; // Pull strength decays cleanly when cursor rests
+    const SLOW_DRIFT_SPEED = 46;         // Calm DVD cruise speed after first idle bounce
+    const MAX_MAGNET_SPEED = 680;        // Cap speed under rapid mouse movement
+
     window.addEventListener('pointermove', (e) => {
-      targetX = e.clientX - window.innerWidth / 2;
-      targetY = -(e.clientY - window.innerHeight / 2);
+      cursorX = e.clientX - window.innerWidth / 2;
+      cursorY = -(e.clientY - window.innerHeight / 2);
+      lastCursorMoveMs = performance.now();
+      hasBouncedWhileIdle = false; // Re-enable high-energy momentum until next idle bounce
     }, { passive: true });
 
     document.addEventListener('mouseover', (e) => {
@@ -644,26 +652,113 @@
     function animate() {
       requestAnimationFrame(animate);
 
-      const delta = Math.min(clock.getDelta(), 0.1);
+      const delta = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
+      const nowMs = performance.now();
 
-      // Smooth position lerp with spring inertia
-      posX += (targetX - posX) * 0.075;
-      posY += (targetY - posY) * 0.075;
+      if (!prefersReducedMotion) {
+        const msSinceMove = nowMs - lastCursorMoveMs;
+        const isCursorPulling = msSinceMove < MAGNET_ACTIVE_WINDOW_MS;
 
-      velX = posX - prevPosX;
-      velY = posY - prevPosY;
-      prevPosX = posX;
-      prevPosY = posY;
+        if (isCursorPulling) {
+          // Magnetic attraction toward cursor while preserving existing momentum/direction
+          const magnetFalloff = 1 - msSinceMove / MAGNET_ACTIVE_WINDOW_MS;
+          const dx = cursorX - posX;
+          const dy = cursorY - posY;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist > 4) {
+            // Pull increases smoothly with distance without locking/snapping to cursor
+            const pullStrength = (420 + Math.min(dist * 2.2, 950)) * magnetFalloff;
+            velX += (dx / dist) * pullStrength * delta;
+            velY += (dy / dist) * pullStrength * delta;
+          }
+
+          // Gentle aerodynamic drag so momentum carries smoothly past the cursor
+          const drag = Math.pow(0.86, delta * 60);
+          velX *= drag;
+          velY *= drag;
+
+          const spd = Math.hypot(velX, velY);
+          if (spd > MAX_MAGNET_SPEED) {
+            const k = MAX_MAGNET_SPEED / spd;
+            velX *= k;
+            velY *= k;
+          }
+        } else {
+          // Idle mode: preserve direction & momentum until first bounce, then slow to smooth DVD cruise
+          const spd = Math.hypot(velX, velY);
+          if (spd < 1) {
+            velX = SLOW_DRIFT_SPEED * 0.78;
+            velY = SLOW_DRIFT_SPEED * 0.62;
+          } else if (hasBouncedWhileIdle) {
+            // Smoothly ease speed down toward SLOW_DRIFT_SPEED after the first idle bounce
+            const targetSpd = SLOW_DRIFT_SPEED;
+            const easedSpd = spd + (targetSpd - spd) * Math.min(1, delta * 3.2);
+            const k = easedSpd / spd;
+            velX *= k;
+            velY *= k;
+          }
+        }
+
+        // Advance position
+        posX += velX * delta;
+        posY += velY * delta;
+
+        // Classic DVD-style screen edge bounce inside viewport bounds
+        const padX = Math.min(95, window.innerWidth * 0.25);
+        const padY = Math.min(115, window.innerHeight * 0.25);
+        const boundX = Math.max(40, window.innerWidth / 2 - padX);
+        const boundY = Math.max(40, window.innerHeight / 2 - padY);
+
+        let bouncedThisFrame = false;
+        if (posX >= boundX) {
+          posX = boundX;
+          velX = -Math.abs(velX);
+          bouncedThisFrame = true;
+        } else if (posX <= -boundX) {
+          posX = -boundX;
+          velX = Math.abs(velX);
+          bouncedThisFrame = true;
+        }
+
+        if (posY >= boundY) {
+          posY = boundY;
+          velY = -Math.abs(velY);
+          bouncedThisFrame = true;
+        } else if (posY <= -boundY) {
+          posY = -boundY;
+          velY = Math.abs(velY);
+          bouncedThisFrame = true;
+        }
+
+        if (bouncedThisFrame && !isCursorPulling && !hasBouncedWhileIdle) {
+          hasBouncedWhileIdle = true;
+          // Ensure a clean, calm diagonal DVD drift right as it rebounds off its first idle wall
+          const minComponent = SLOW_DRIFT_SPEED * 0.42;
+          if (Math.abs(velX) < minComponent) {
+            velX = (velX >= 0 ? 1 : -1) * minComponent;
+          }
+          if (Math.abs(velY) < minComponent) {
+            velY = (velY >= 0 ? 1 : -1) * minComponent;
+          }
+          const curSpd = Math.hypot(velX, velY);
+          if (curSpd > SLOW_DRIFT_SPEED * 1.8) {
+            const k = (SLOW_DRIFT_SPEED * 1.8) / curSpd;
+            velX *= k;
+            velY *= k;
+          }
+        }
+      }
 
       // Floating organic breathing motion
-      const floatY = Math.sin(elapsed * 1.5) * 7.0;
+      const floatY = Math.sin(elapsed * 1.5) * 6.0;
       solidCrystal.position.set(posX, posY + floatY, 0);
 
-      // Dynamic tilt based on velocity and continuous ethereal spin
-      const targetRotX = -velY * 0.012 + Math.sin(elapsed * 0.8) * 0.15;
-      const targetRotY = velX * 0.012 + elapsed * 0.35;
-      const targetRotZ = -velX * 0.006;
+      // Dynamic tilt based on momentum and continuous ethereal spin
+      const targetRotX = -velY * 0.0012 + Math.sin(elapsed * 0.8) * 0.15;
+      const targetRotY = velX * 0.0012 + elapsed * 0.35;
+      const targetRotZ = -velX * 0.0007;
 
       rotX += (targetRotX - rotX) * 0.08;
       rotY += (targetRotY - rotY) * 0.08;
