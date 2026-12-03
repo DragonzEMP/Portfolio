@@ -620,26 +620,30 @@
     // Expose globally so navigation & rotunda can trigger it
     globalTriggerShatter = triggerShatter;
 
-    // 6. Physics & Dynamic Motion: DVD-Style Screen Bounce + Magnetic Cursor Attraction
+    // 6. Physics & Dynamic Motion:
+    //    - Follows cursor at original speed while preserving momentum/direction (magnetic pull)
+    //    - When cursor stops moving, keeps the same speed until the first wall bounce
+    //    - On first wall bounce while idle, reduces speed by 3x and glides/bounces like a DVD logo
     let posX = 0, posY = 0;
-    // Start with a smooth diagonal drift vector (px/sec)
     let velX = 145, velY = 108;
     let cursorX = 0, cursorY = 0;
     let lastCursorMoveMs = -Infinity;
-    let hasBouncedWhileIdle = false;
+    let wasCursorMoving = false;
+    let hasBouncedAfterStop = false;
     let rotX = 0, rotY = 0, rotZ = 0;
     let hoverState = 0;
     let targetHover = 0;
 
-    const MAGNET_ACTIVE_WINDOW_MS = 450; // Pull strength decays cleanly when cursor rests
-    const SLOW_DRIFT_SPEED = 46;         // Calm DVD cruise speed after first idle bounce
-    const MAX_MAGNET_SPEED = 680;        // Cap speed under rapid mouse movement
+    const CURSOR_MOVING_WINDOW_MS = 140; // Considered actively moving for 140ms after pointermove
+    const MIN_PREBOUNCE_SPEED = 145;     // Minimum coast speed before hitting the first wall
+    const MAX_COAST_SPEED = 390;         // Keeps post-bounce speed (speed / 3) smooth & calm
+    const MAX_FOLLOW_SPEED = 780;        // Brisk responsiveness while cursor moves (just like before)
 
     window.addEventListener('pointermove', (e) => {
       cursorX = e.clientX - window.innerWidth / 2;
       cursorY = -(e.clientY - window.innerHeight / 2);
       lastCursorMoveMs = performance.now();
-      hasBouncedWhileIdle = false; // Re-enable high-energy momentum until next idle bounce
+      hasBouncedAfterStop = false;
     }, { passive: true });
 
     document.addEventListener('mouseover', (e) => {
@@ -657,48 +661,45 @@
       const nowMs = performance.now();
 
       if (!prefersReducedMotion) {
-        const msSinceMove = nowMs - lastCursorMoveMs;
-        const isCursorPulling = msSinceMove < MAGNET_ACTIVE_WINDOW_MS;
+        const isCursorMoving = (nowMs - lastCursorMoveMs) < CURSOR_MOVING_WINDOW_MS;
 
-        if (isCursorPulling) {
-          // Magnetic attraction toward cursor while preserving existing momentum/direction
-          const magnetFalloff = 1 - msSinceMove / MAGNET_ACTIVE_WINDOW_MS;
+        if (isCursorMoving) {
+          // Brisk cursor-following speed (like 0.075/frame @ 60fps => ~4.5/s), blended with existing velocity so it keeps curving smoothly along its motion direction
           const dx = cursorX - posX;
           const dy = cursorY - posY;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist > 4) {
-            // Pull increases smoothly with distance without locking/snapping to cursor
-            const pullStrength = (420 + Math.min(dist * 2.2, 950)) * magnetFalloff;
-            velX += (dx / dist) * pullStrength * delta;
-            velY += (dy / dist) * pullStrength * delta;
+          let desiredVx = dx * 4.5;
+          let desiredVy = dy * 4.5;
+          const desiredSpd = Math.hypot(desiredVx, desiredVy);
+          if (desiredSpd > MAX_FOLLOW_SPEED) {
+            const k = MAX_FOLLOW_SPEED / desiredSpd;
+            desiredVx *= k;
+            desiredVy *= k;
           }
 
-          // Gentle aerodynamic drag so momentum carries smoothly past the cursor
-          const drag = Math.pow(0.86, delta * 60);
-          velX *= drag;
-          velY *= drag;
-
-          const spd = Math.hypot(velX, velY);
-          if (spd > MAX_MAGNET_SPEED) {
-            const k = MAX_MAGNET_SPEED / spd;
-            velX *= k;
-            velY *= k;
-          }
+          // Preserve momentum direction while magnetically pulling toward cursor
+          const magnetBlend = Math.min(1, delta * 7.0);
+          velX += (desiredVx - velX) * magnetBlend;
+          velY += (desiredVy - velY) * magnetBlend;
+          wasCursorMoving = true;
         } else {
-          // Idle mode: preserve direction & momentum until first bounce, then slow to smooth DVD cruise
-          const spd = Math.hypot(velX, velY);
-          if (spd < 1) {
-            velX = SLOW_DRIFT_SPEED * 0.78;
-            velY = SLOW_DRIFT_SPEED * 0.62;
-          } else if (hasBouncedWhileIdle) {
-            // Smoothly ease speed down toward SLOW_DRIFT_SPEED after the first idle bounce
-            const targetSpd = SLOW_DRIFT_SPEED;
-            const easedSpd = spd + (targetSpd - spd) * Math.min(1, delta * 3.2);
-            const k = easedSpd / spd;
-            velX *= k;
-            velY *= k;
+          // Cursor just stopped moving: lock in current direction & speed until the first wall hit
+          if (wasCursorMoving) {
+            wasCursorMoving = false;
+            const curSpd = Math.hypot(velX, velY);
+            if (curSpd < MIN_PREBOUNCE_SPEED) {
+              // Preserve direction toward cursor (or current heading) at a clean cruise speed
+              const dirX = curSpd > 1 ? velX / curSpd : (Math.abs(cursorX - posX) > 2 ? Math.sign(cursorX - posX) : 0.8);
+              const dirY = curSpd > 1 ? velY / curSpd : (Math.abs(cursorY - posY) > 2 ? Math.sign(cursorY - posY) : 0.6);
+              const norm = Math.hypot(dirX, dirY) || 1;
+              velX = (dirX / norm) * MIN_PREBOUNCE_SPEED;
+              velY = (dirY / norm) * MIN_PREBOUNCE_SPEED;
+            } else if (curSpd > MAX_COAST_SPEED) {
+              const k = MAX_COAST_SPEED / curSpd;
+              velX *= k;
+              velY *= k;
+            }
           }
+          // Otherwise keep exact same velX, velY until hitting the wall (or after first bounce, stay at the 3x slowed speed!)
         }
 
         // Advance position
@@ -706,8 +707,8 @@
         posY += velY * delta;
 
         // Classic DVD-style screen edge bounce inside viewport bounds
-        const padX = Math.min(95, window.innerWidth * 0.25);
-        const padY = Math.min(115, window.innerHeight * 0.25);
+        const padX = Math.min(95, window.innerWidth * 0.22);
+        const padY = Math.min(115, window.innerHeight * 0.22);
         const boundX = Math.max(40, window.innerWidth / 2 - padX);
         const boundY = Math.max(40, window.innerHeight / 2 - padY);
 
@@ -732,21 +733,25 @@
           bouncedThisFrame = true;
         }
 
-        if (bouncedThisFrame && !isCursorPulling && !hasBouncedWhileIdle) {
-          hasBouncedWhileIdle = true;
-          // Ensure a clean, calm diagonal DVD drift right as it rebounds off its first idle wall
-          const minComponent = SLOW_DRIFT_SPEED * 0.42;
-          if (Math.abs(velX) < minComponent) {
-            velX = (velX >= 0 ? 1 : -1) * minComponent;
-          }
-          if (Math.abs(velY) < minComponent) {
-            velY = (velY >= 0 ? 1 : -1) * minComponent;
-          }
-          const curSpd = Math.hypot(velX, velY);
-          if (curSpd > SLOW_DRIFT_SPEED * 1.8) {
-            const k = (SLOW_DRIFT_SPEED * 1.8) / curSpd;
-            velX *= k;
-            velY *= k;
+        // On first wall bounce while idle, slow speed down by 3x and keep moving smoothly at that slowed speed
+        if (bouncedThisFrame && !isCursorMoving && !hasBouncedAfterStop) {
+          hasBouncedAfterStop = true;
+          velX /= 3;
+          velY /= 3;
+
+          // Prevent dead-straight single-axis bounce while preserving exact (speed / 3) magnitude
+          const spd = Math.hypot(velX, velY);
+          if (spd > 0.5) {
+            const minAxis = spd * 0.25;
+            if (Math.abs(velX) < minAxis || Math.abs(velY) < minAxis) {
+              const sx = velX >= 0 ? 1 : -1;
+              const sy = velY >= 0 ? 1 : -1;
+              const ax = Math.max(Math.abs(velX), minAxis);
+              const ay = Math.max(Math.abs(velY), minAxis);
+              const norm = Math.hypot(ax, ay);
+              velX = (sx * ax / norm) * spd;
+              velY = (sy * ay / norm) * spd;
+            }
           }
         }
       }
