@@ -1290,9 +1290,9 @@
       { title: 'Chat-EXE',         url: 'https://chat-exe.onrender.com' },
       { title: 'Neon Snake',       url: 'https://neon-snake-swart-beta.vercel.app' },
       { title: 'UNO Online',       url: 'https://uno-six-iota.vercel.app' },
-      { title: 'DeskBuddy',        url: 'https://github.com/DragonzEMP/DeskBuddy' },
-      { title: 'Lunaria',          url: 'https://github.com/DragonzEMP/Lunaria' },
-      { title: 'Gear Club',        url: 'https://github.com/DragonzEMP/Gear-Club' },
+      { title: 'DeskBuddy',        url: 'Projects/DeskBuddy.html' },
+      { title: 'Lunaria',          url: 'Projects/lunaria-showcase.html' },
+      { title: 'Gear Club',        url: 'Projects/Gear%20club.html' },
       { title: 'Sonar Radar',      url: 'https://github.com/DragonzEMP' }
     ];
 
@@ -1661,9 +1661,9 @@
         { type: 'link', text: '• Chat-EXE — Real-Time Chat Platform', url: 'https://chat-exe.onrender.com' },
         { type: 'link', text: '• Neon Snake — Modernized Classic Game', url: 'https://neon-snake-swart-beta.vercel.app' },
         { type: 'link', text: '• UNO Online — Interactive Multiplayer Logic', url: 'https://uno-six-iota.vercel.app' },
-        { type: 'link', text: '• DeskBuddy — Electron + Win32 Desktop Companion', url: 'https://github.com/DragonzEMP/DeskBuddy' },
-        { type: 'link', text: '• Lunaria — Kotlin Compose Audio & Streaming Engine', url: 'https://github.com/DragonzEMP/Lunaria' },
-        { type: 'link', text: '• Gear Club — Android 17 Smali & ARM64 IL2CPP Patch', url: 'https://github.com/DragonzEMP/Gear-Club' }
+        { type: 'link', text: '• DeskBuddy — Electron + Win32 Desktop Companion', url: 'Projects/DeskBuddy.html' },
+        { type: 'link', text: '• Lunaria — Kotlin Compose Audio & Streaming Engine', url: 'Projects/lunaria-showcase.html' },
+        { type: 'link', text: '• Gear Club — Android 17 Smali & ARM64 IL2CPP Patch', url: 'Projects/Gear%20club.html' }
       ],
       contact: () => [
         { type: 'info', text: 'Direct channels:' },
