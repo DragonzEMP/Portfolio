@@ -1590,28 +1590,219 @@
   }
 
   // ==========================================================================
-  // 6. DISCIPLINES HOVER & EDITORIAL INTERACTIONS (#what-i-do)
+  // 6. ORBITAL CAPABILITIES STAGE (#what-i-do)
   // ==========================================================================
-  function initDisciplinesHover() {
-    const list = document.querySelector('.a12-dl');
-    if (!list) return;
-    const items = list.querySelectorAll('li[data-discrow]');
+  function initOrbitalCapabilities() {
+    const runway = document.getElementById('what-i-do');
+    const solarSystem = document.getElementById('capSolarSystem');
+    const nodeButtons = Array.from(document.querySelectorAll('.cap-orbit-node'));
+    const topicCards = Array.from(document.querySelectorAll('.cap-topic-card'));
+    const prevBtn = document.getElementById('capPrevBtn');
+    const nextBtn = document.getElementById('capNextBtn');
+    const coreIndexEl = document.getElementById('capCoreIndex');
+    const ctrlCounterEl = document.getElementById('capCtrlCounter');
+    const ctrlFillEl = document.getElementById('capCtrlFill');
+    const scrollCueEl = document.getElementById('capScrollCue');
+    const auraCyanEl = document.getElementById('capAuraCyan');
+    const auraVioletEl = document.getElementById('capAuraViolet');
 
-    list.addEventListener('mouseenter', () => list.classList.add('is-hovered'));
-    list.addEventListener('mouseleave', () => {
-      list.classList.remove('is-hovered');
-      items.forEach(it => it.classList.remove('active'));
+    if (!runway || !solarSystem || !nodeButtons.length || !topicCards.length) return;
+
+    const TOTAL = topicCards.length;
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduceMotion = reducedMotionQuery.matches;
+    reducedMotionQuery.addEventListener('change', (e) => {
+      reduceMotion = e.matches;
     });
 
-    items.forEach(item => {
-      item.addEventListener('mouseenter', () => {
-        items.forEach(it => it.classList.remove('active'));
-        item.classList.add('active');
-        if (globalTriggerShatter) globalTriggerShatter(0.8);
+    let targetProgress = 0;
+    let currentProgress = 0;
+    let lastActiveIndex = -1;
+
+    let targetCursorX = 0;
+    let targetCursorY = 0;
+    let auraX = 0;
+    let auraY = 0;
+
+    window.addEventListener('pointermove', (e) => {
+      if (reduceMotion) return;
+      targetCursorX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      targetCursorY = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    }, { passive: true });
+
+    function computeScrollProgress() {
+      const rect = runway.getBoundingClientRect();
+      const scrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
+      const scrolled = Math.min(Math.max(-rect.top, 0), scrollable);
+      return (scrolled / scrollable) * (TOTAL - 1);
+    }
+
+    function scrollToIndex(index) {
+      const clamped = Math.max(0, Math.min(TOTAL - 1, index));
+      const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
+      const scrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
+      const targetY = runwayTop + (clamped / (TOTAL - 1)) * scrollable;
+
+      window.scrollTo({
+        top: targetY,
+        behavior: reduceMotion ? 'auto' : 'smooth'
+      });
+    }
+
+    window.addEventListener('scroll', () => {
+      targetProgress = computeScrollProgress();
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      targetProgress = computeScrollProgress();
+    }, { passive: true });
+
+    function renderOrbitalStage(p) {
+      const sysRect = solarSystem.getBoundingClientRect();
+      const rx = (sysRect.width || 360) * 0.44;
+      const ry = (sysRect.height || 280) * 0.34;
+      const tiltRad = (-14 * Math.PI) / 180;
+      const cosTilt = Math.cos(tiltRad);
+      const sinTilt = Math.sin(tiltRad);
+
+      const frontAngle = Math.PI / 2;
+      const stepAngle = (Math.PI * 2) / TOTAL;
+
+      nodeButtons.forEach((btn, i) => {
+        const angle = frontAngle + (i - p) * stepAngle;
+        const ex = Math.cos(angle) * rx;
+        const ey = Math.sin(angle) * ry;
+        const tx = ex * cosTilt - ey * sinTilt;
+        const ty = ex * sinTilt + ey * cosTilt;
+
+        const depth = Math.sin(angle);
+        const scale = 0.8 + (depth + 1) * 0.16;
+        const dist = Math.abs(i - p);
+        const opacity = Math.max(0.3, 1 - dist * 0.28);
+
+        btn.style.transform = `translate(-50%, -50%) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        btn.style.opacity = opacity.toFixed(3);
+        btn.style.zIndex = String(Math.round(25 + depth * 15));
+        btn.classList.toggle('is-active', dist < 0.45);
+      });
+
+      const isMobile = window.innerWidth <= 900;
+      const verticalSpacing = isMobile ? 108 : 134;
+
+      topicCards.forEach((card, i) => {
+        const d = i - p;
+        const absD = Math.abs(d);
+
+        let opacity = 0;
+        if (absD <= 1) {
+          opacity = 1 - absD * 0.78; // 1.0 -> 0.22
+        } else if (absD < 1.65) {
+          opacity = Math.max(0, 0.22 * (1 - (absD - 1) / 0.65));
+        }
+
+        const ty = d * verticalSpacing;
+        const tx = (d * d) * 14;
+        const scale = Math.max(0.84, 1 - absD * 0.09);
+
+        card.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        card.style.opacity = opacity.toFixed(3);
+        card.style.zIndex = String(Math.round(50 - absD * 10));
+        card.style.pointerEvents = absD > 1.35 ? 'none' : 'auto';
+        card.classList.toggle('is-active', absD < 0.45);
+      });
+
+      const activeIdx = Math.max(0, Math.min(TOTAL - 1, Math.round(p)));
+      if (activeIdx !== lastActiveIndex) {
+        lastActiveIndex = activeIdx;
+        const label = String(activeIdx + 1).padStart(2, '0');
+        if (coreIndexEl) coreIndexEl.textContent = label;
+        if (ctrlCounterEl) ctrlCounterEl.innerHTML = `<b>${label}</b> / ${String(TOTAL).padStart(2, '0')}`;
+
+        nodeButtons.forEach((btn, idx) => {
+          btn.setAttribute('aria-selected', idx === activeIdx ? 'true' : 'false');
+        });
+
+        if (prevBtn) prevBtn.disabled = activeIdx === 0;
+        if (nextBtn) nextBtn.disabled = activeIdx === TOTAL - 1;
+      }
+
+      if (ctrlFillEl) {
+        const pct = (p / (TOTAL - 1)) * 100;
+        ctrlFillEl.style.width = `${pct.toFixed(1)}%`;
+      }
+
+      if (scrollCueEl) {
+        scrollCueEl.style.opacity = p > 0.15 ? '0.45' : '1';
+      }
+    }
+
+    function tick() {
+      const ease = reduceMotion ? 1 : 0.12;
+      currentProgress += (targetProgress - currentProgress) * ease;
+      renderOrbitalStage(currentProgress);
+
+      if (!reduceMotion) {
+        auraX += (targetCursorX - auraX) * 0.06;
+        auraY += (targetCursorY - auraY) * 0.06;
+        if (auraCyanEl) {
+          auraCyanEl.style.transform = `translate3d(${(auraX * 42).toFixed(1)}px, ${(auraY * 32).toFixed(1)}px, 0)`;
+        }
+        if (auraVioletEl) {
+          auraVioletEl.style.transform = `translate3d(${(-auraX * 36).toFixed(1)}px, ${(-auraY * 28).toFixed(1)}px, 0)`;
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    nodeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.index || 0);
+        scrollToIndex(idx);
+        if (globalTriggerShatter) globalTriggerShatter(0.75);
       });
     });
+
+    topicCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const idx = Number(card.dataset.topic || 0);
+        if (idx !== lastActiveIndex) {
+          scrollToIndex(idx);
+          if (globalTriggerShatter) globalTriggerShatter(0.75);
+        }
+      });
+    });
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        scrollToIndex(lastActiveIndex - 1);
+        if (globalTriggerShatter) globalTriggerShatter(0.75);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        scrollToIndex(lastActiveIndex + 1);
+        if (globalTriggerShatter) globalTriggerShatter(0.75);
+      });
+    }
+
+    // Scoped Left/Right keyboard support when focus is inside #what-i-do
+    runway.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' && lastActiveIndex < TOTAL - 1) {
+        e.preventDefault();
+        scrollToIndex(lastActiveIndex + 1);
+      } else if (e.key === 'ArrowLeft' && lastActiveIndex > 0) {
+        e.preventDefault();
+        scrollToIndex(lastActiveIndex - 1);
+      }
+    });
+
+    targetProgress = computeScrollProgress();
+    currentProgress = targetProgress;
+    renderOrbitalStage(currentProgress);
+    requestAnimationFrame(tick);
   }
-  initDisciplinesHover();
+  initOrbitalCapabilities();
 
   // ==========================================================================
   // 7. INTERACTIVE CLI TERMINAL (#terminal)
