@@ -490,6 +490,57 @@
     display: block;
   }
 
+  /* Crystal Corner-Lock Toggle Button */
+  .crystal-lock-btn {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .crystal-lock-btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .crystal-lock-btn:hover {
+    background: var(--track);
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .crystal-lock-btn.is-locked {
+    background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+
+  @media (max-width: 560px) {
+    .crystal-lock-btn {
+      width: 36px;
+      padding: 0;
+      justify-content: center;
+    }
+    .crystal-lock-btn .lock-label {
+      display: none;
+    }
+  }
+
   /* Icon visibility in light/dark */
   .theme-toggle .sun-icon { display: none; }
   .theme-toggle .moon-icon { display: block; }

@@ -633,6 +633,26 @@
     let rotX = 0, rotY = 0, rotZ = 0;
     let hoverState = 0;
     let targetHover = 0;
+    let isCrystalLocked = false;
+
+    const crystalLockBtn = document.getElementById('crystalLockBtn');
+    if (crystalLockBtn) {
+      crystalLockBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isCrystalLocked = !isCrystalLocked;
+        crystalLockBtn.classList.toggle('is-locked', isCrystalLocked);
+        crystalLockBtn.setAttribute('aria-pressed', isCrystalLocked ? 'true' : 'false');
+        crystalLockBtn.setAttribute('title', isCrystalLocked ? 'Unlock crystal' : 'Lock crystal to bottom-left');
+        crystalLockBtn.setAttribute('aria-label', isCrystalLocked ? 'Unlock crystal' : 'Lock crystal to bottom-left');
+        const lbl = crystalLockBtn.querySelector('.lock-label');
+        if (lbl) lbl.textContent = isCrystalLocked ? 'Locked' : 'Lock Crystal';
+
+        if (!isCrystalLocked) {
+          hasBouncedAfterStop = false;
+          lastCursorMoveMs = -Infinity;
+        }
+      });
+    }
 
     const CURSOR_MOVING_WINDOW_MS = 140; // Considered actively moving for 140ms after pointermove
     const MIN_PREBOUNCE_SPEED = 145;     // Minimum coast speed before hitting the first wall
@@ -660,7 +680,17 @@
       const elapsed = clock.getElapsedTime();
       const nowMs = performance.now();
 
-      if (!prefersReducedMotion) {
+      if (isCrystalLocked) {
+        const marginX = Math.min(115, window.innerWidth * 0.22);
+        const marginY = Math.min(130, window.innerHeight * 0.22);
+        const lockX = -window.innerWidth / 2 + marginX;
+        const lockY = -window.innerHeight / 2 + marginY;
+        const lockEase = prefersReducedMotion ? 1 : Math.min(1, delta * 7.5);
+        posX += (lockX - posX) * lockEase;
+        posY += (lockY - posY) * lockEase;
+        velX *= 0.85;
+        velY *= 0.85;
+      } else if (!prefersReducedMotion) {
         const isCursorMoving = (nowMs - lastCursorMoveMs) < CURSOR_MOVING_WINDOW_MS;
 
         if (isCursorMoving) {
