@@ -366,11 +366,14 @@
     color: var(--ink);
     text-decoration: none;
     white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
   }
 
   .brand i {
     width: 30px;
     height: 30px;
+    flex-shrink: 0;
     border-radius: 7px;
     display: grid;
     place-items: center;
@@ -394,6 +397,8 @@
 
   .brand span {
     display: inline-block;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .brand b {
@@ -460,6 +465,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-shrink: 0;
   }
 
   /* Theme Toggle Button */
@@ -492,6 +498,8 @@
 
   /* Crystal Corner-Lock Toggle Button */
   .crystal-lock-btn {
+    position: relative;
+    z-index: 5;
     height: 36px;
     padding: 0 12px;
     border-radius: 999px;
@@ -501,11 +509,15 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    flex-shrink: 0;
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.04em;
     white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
   }
 
@@ -531,6 +543,19 @@
   }
 
   @media (max-width: 560px) {
+    .hdr .wrap {
+      padding: 0 16px;
+    }
+    .hdr-inner {
+      gap: 10px;
+    }
+    .brand {
+      font-size: 14px;
+      gap: 8px;
+    }
+    .hdr-right {
+      gap: 8px;
+    }
     .crystal-lock-btn {
       width: 36px;
       padding: 0;

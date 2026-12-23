@@ -636,22 +636,38 @@
     let isCrystalLocked = false;
 
     const crystalLockBtn = document.getElementById('crystalLockBtn');
+    function updateCrystalLockUI() {
+      if (!crystalLockBtn) return;
+      crystalLockBtn.classList.toggle('is-locked', isCrystalLocked);
+      crystalLockBtn.setAttribute('aria-pressed', isCrystalLocked ? 'true' : 'false');
+      crystalLockBtn.setAttribute('title', isCrystalLocked ? 'Unlock crystal' : 'Lock crystal to bottom-left');
+      crystalLockBtn.setAttribute('aria-label', isCrystalLocked ? 'Unlock crystal' : 'Lock crystal to bottom-left');
+      const lbl = crystalLockBtn.querySelector('.lock-label');
+      if (lbl) lbl.textContent = isCrystalLocked ? 'Locked' : 'Lock Crystal';
+    }
+
     if (crystalLockBtn) {
-      crystalLockBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
+      let lastLockToggleMs = 0;
+      const toggleCrystalLock = (e) => {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        const now = performance.now();
+        if (now - lastLockToggleMs < 250) return;
+        lastLockToggleMs = now;
+
         isCrystalLocked = !isCrystalLocked;
-        crystalLockBtn.classList.toggle('is-locked', isCrystalLocked);
-        crystalLockBtn.setAttribute('aria-pressed', isCrystalLocked ? 'true' : 'false');
-        crystalLockBtn.setAttribute('title', isCrystalLocked ? 'Unlock crystal' : 'Lock crystal to bottom-left');
-        crystalLockBtn.setAttribute('aria-label', isCrystalLocked ? 'Unlock crystal' : 'Lock crystal to bottom-left');
-        const lbl = crystalLockBtn.querySelector('.lock-label');
-        if (lbl) lbl.textContent = isCrystalLocked ? 'Locked' : 'Lock Crystal';
+        updateCrystalLockUI();
 
         if (!isCrystalLocked) {
           hasBouncedAfterStop = false;
           lastCursorMoveMs = -Infinity;
         }
-      });
+      };
+
+      crystalLockBtn.addEventListener('click', toggleCrystalLock);
+      crystalLockBtn.addEventListener('touchend', toggleCrystalLock, { passive: false });
     }
 
     const CURSOR_MOVING_WINDOW_MS = 140; // Considered actively moving for 140ms after pointermove
@@ -681,8 +697,9 @@
       const nowMs = performance.now();
 
       if (isCrystalLocked) {
-        const marginX = Math.min(115, window.innerWidth * 0.22);
-        const marginY = Math.min(130, window.innerHeight * 0.22);
+        const isSmallViewport = window.innerWidth <= 640;
+        const marginX = isSmallViewport ? Math.min(72, window.innerWidth * 0.2) : Math.min(115, window.innerWidth * 0.22);
+        const marginY = isSmallViewport ? Math.min(92, window.innerHeight * 0.18) : Math.min(130, window.innerHeight * 0.22);
         const lockX = -window.innerWidth / 2 + marginX;
         const lockY = -window.innerHeight / 2 + marginY;
         const lockEase = prefersReducedMotion ? 1 : Math.min(1, delta * 7.5);
@@ -1323,7 +1340,7 @@
       { title: 'DeskBuddy',        url: 'Projects/DeskBuddy.html' },
       { title: 'Lunaria',          url: 'Projects/lunaria-showcase.html' },
       { title: 'Gear Club',        url: 'Projects/Gear%20club.html' },
-      { title: 'Sonar Radar',      url: 'https://github.com/DragonzEMP' }
+      { title: 'Wireless Monitor', url: 'Projects/Wireless.html' }
     ];
 
     // Keep card href attributes synchronized with projectData
@@ -1884,7 +1901,8 @@
         { type: 'link', text: '• UNO Online — Interactive Multiplayer Logic', url: 'https://uno-six-iota.vercel.app' },
         { type: 'link', text: '• DeskBuddy — Electron + Win32 Desktop Companion', url: 'Projects/DeskBuddy.html' },
         { type: 'link', text: '• Lunaria — Kotlin Compose Audio & Streaming Engine', url: 'Projects/lunaria-showcase.html' },
-        { type: 'link', text: '• Gear Club — Android 17 Smali & ARM64 IL2CPP Patch', url: 'Projects/Gear%20club.html' }
+        { type: 'link', text: '• Gear Club — Android 17 Smali & ARM64 IL2CPP Patch', url: 'Projects/Gear%20club.html' },
+        { type: 'link', text: '• Wireless Monitor — Windows Peripheral Battery Dashboard', url: 'Projects/Wireless.html' }
       ],
       contact: () => [
         { type: 'info', text: 'Direct channels:' },
