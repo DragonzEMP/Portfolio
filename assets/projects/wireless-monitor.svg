@@ -25,7 +25,7 @@
   <!-- Top Badge -->
   <g transform="translate(450, 42)">
     <rect width="102" height="30" rx="15" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
-    <text x="51" y="20" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">v0.1.0 Win32</text>
+    <text x="51" y="20" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">v0.3.0 Win32</text>
   </g>
 
   <!-- Central Graphic / Artwork: Battery Ring + Signal Arcs -->
