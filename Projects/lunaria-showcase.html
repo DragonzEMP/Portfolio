@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lunaria v2.5 — Midnight & Neon Android Music Player</title>
+  <title>Lunaria v3.0.2 — Midnight &amp; Neon Music Ecosystem (Android + Desktop)</title>
   <style>
     :root {
       --bg-dark: #080A15;
@@ -1412,10 +1412,302 @@
       .pulse-dot { animation: none; }
     }
 
-    @media (max-width: 960px) {
+    /* Ecosystem demo: Mobile vs Desktop mockups */
+    .demo-ecosystem-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .platform-tabs {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(15, 20, 36, 0.82);
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .platform-tab {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .platform-tab.active {
+      color: #060913;
+      background: linear-gradient(135deg, var(--primary-glow), var(--secondary-accent));
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.28);
+    }
+
+    .demo-view {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .demo-view.active {
+      display: flex;
+      animation: fadePane 0.28s ease;
+    }
+
+    .pc-output-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--secondary-accent);
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+    }
+
+    .desktop-stage {
+      width: min(100%, 720px);
+    }
+
+    .desktop-frame {
+      border-radius: 14px;
+      padding: 8px;
+      background: linear-gradient(155deg, #252d4d 0%, #0d1222 50%, #1d1538 100%);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.75),
+        0 0 48px rgba(168, 85, 247, 0.2);
+    }
+
+    .desktop-frame.demo-highlight {
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.8),
+        0 0 56px rgba(0, 229, 255, 0.45);
+    }
+
+    .desktop-screen {
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-dark);
+      border: 1px solid rgba(168, 85, 247, 0.24);
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr) 210px;
+      min-height: 400px;
+      max-height: 440px;
+    }
+
+    .desk-sidebar {
+      padding: 14px 12px;
+      background: rgba(8, 10, 21, 0.92);
+      border-right: 1px solid rgba(168, 85, 247, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .desk-brand {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--secondary-accent);
+      margin-bottom: 10px;
+    }
+
+    .desk-nav-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .desk-nav-item.active {
+      color: #fff;
+      background: rgba(0, 229, 255, 0.1);
+      border-color: rgba(0, 229, 255, 0.28);
+    }
+
+    .desk-main {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      background: rgba(11, 15, 28, 0.65);
+    }
+
+    .desk-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .desk-search {
+      flex: 1;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(15, 20, 36, 0.9);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .desk-sync-pill {
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: var(--primary-glow);
+      white-space: nowrap;
+    }
+
+    .desk-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      flex: 1;
+      align-content: start;
+    }
+
+    .desk-tile {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(0, 229, 255, 0.2));
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .desk-tile:hover {
+      border-color: var(--secondary-accent);
+      transform: scale(1.02);
+    }
+
+    .desk-tile span {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      right: 6px;
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .desk-now-panel {
+      padding: 12px 10px;
+      background: rgba(8, 10, 21, 0.88);
+      border-left: 1px solid rgba(168, 85, 247, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .desk-art {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #9C47FC, #00E5FF);
+      box-shadow: 0 10px 28px rgba(168, 85, 247, 0.35);
+    }
+
+  .desk-np-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .desk-np-artist {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    #desktop-visualizer-canvas {
+      width: 100%;
+      height: 72px;
+      border-radius: 10px;
+      background: rgba(15, 20, 36, 0.55);
+    }
+
+    .desk-lyric-snippet {
+      font-size: 0.62rem;
+      line-height: 1.45;
+      color: rgba(194, 209, 240, 0.45);
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .desk-lyric-snippet em {
+      font-style: normal;
+      color: var(--secondary-accent);
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+    }
+
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-top: 8px;
+    }
+
+    .download-card {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .download-card h3 {
+      font-size: 1.05rem;
+      color: #fff;
+    }
+
+    .download-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+  @media (max-width: 960px) {
       .hero-grid {
         grid-template-columns: 1fr;
         gap: 40px;
+      }
+      .desktop-screen {
+        grid-template-columns: 1fr;
+        max-height: none;
+      }
+      .desk-sidebar, .desk-now-panel {
+        display: none;
       }
       .bento-card, .bento-card.wide {
         grid-column: span 3;
@@ -1444,7 +1736,7 @@
   <div class="page-shell">
     <!-- Top Navigation -->
     <header class="top-nav">
-      <a href="../index.html#work" class="back-link">
+      <a href="https://portfolio-mu-swart-alhbvk5tux.vercel.app/" class="back-link" target="_blank" rel="noopener noreferrer">
         <span aria-hidden="true">&larr;</span>
         <span>Back to Portfolio</span>
       </a>
@@ -1452,6 +1744,7 @@
         <a href="#phone-demo">Interactive Demo</a>
         <a href="#features">Features</a>
         <a href="#architecture">Architecture</a>
+        <a href="#download">Download</a>
         <a href="https://github.com/DragonzEMP/Lunaria" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </header>
@@ -1465,7 +1758,7 @@
             <div class="brand-logo-wrap">
               <div class="brand-logo-inner" id="hero-logo-container">
                 <img
-                  src="Img/LOGO.png"
+                  src="../Img/LOGO.png"
                   alt="Lunaria logo"
                   onerror="this.style.display='none'; document.getElementById('hero-logo-fallback').style.display='block';"
                 />
@@ -1485,27 +1778,34 @@
             </div>
             <span class="version-badge">
               <span class="pulse-dot" aria-hidden="true"></span>
-              v2.5 &bull; Android Native
+              v3.0.2 &bull; Android + Windows
             </span>
           </div>
 
           <h1 class="hero-title">Lunaria</h1>
           <p class="hero-subtitle">
-            A <strong>Poweramp-inspired offline + online Android music player</strong> engineered with
-            <strong>Kotlin</strong> &amp; <strong>Jetpack Compose</strong>. Featuring an 8-band equalizer with dynamic
-            auto-preamp headroom, 36-band logarithmic FFT visualizers, spinning vinyl synced lyrics, and keyless YouTube audio streaming.
+            A <strong>Midnight &amp; Neon music ecosystem</strong> for <strong>Android</strong> and <strong>Windows Desktop</strong>.
+            Online Play with InnerTube fast search, hidden <strong>yt-dlp</strong>/<strong>FFmpeg</strong> streaming &amp; ID3v2.3+<code>APIC</code> MP3 downloads,
+            same-Wi-Fi <strong>library sync</strong> (QR + 4-digit PIN), <strong>PC remote control</strong>, Song Page vinyl + LRCLIB lyrics,
+            and a persisted <strong>36-band AGC visualizer</strong> with 8-band EQ on both platforms.
           </p>
 
           <div class="hero-actions">
             <a
-              href="https://github.com/DragonzEMP/Lunaria"
+              href="https://github.com/DragonzEMP/Lunaria/releases/tag/v3.0.2"
               target="_blank"
               rel="noopener noreferrer"
               class="btn btn-primary"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
-              </svg>
+              <span aria-hidden="true">&#11015;</span>
+              Download v3.0.2
+            </a>
+            <a
+              href="https://github.com/DragonzEMP/Lunaria"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+            >
               View on GitHub
             </a>
             <button type="button" id="scroll-demo-btn" class="btn btn-secondary">
@@ -1515,22 +1815,29 @@
 
           <div class="hero-highlights">
             <div class="mini-stat">
+              <span class="mini-stat-val">Wi-Fi Sync</span>
+              <span class="mini-stat-lbl">QR + 4-Digit PIN</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-val">PC Remote</span>
+              <span class="mini-stat-lbl">Phone Drives Desktop</span>
+            </div>
+            <div class="mini-stat">
               <span class="mini-stat-val">36-Band FFT</span>
-              <span class="mini-stat-lbl">AGC 82% Headroom</span>
-            </div>
-            <div class="mini-stat">
-              <span class="mini-stat-val">8-Band EQ</span>
-              <span class="mini-stat-lbl">Auto-Preamp DSP</span>
-            </div>
-            <div class="mini-stat">
-              <span class="mini-stat-val">Local + Online</span>
-              <span class="mini-stat-lbl">Keyless Streaming</span>
+              <span class="mini-stat-lbl">LED / Aurora / Cyber</span>
             </div>
           </div>
         </div>
 
-        <!-- Right Column: Interactive Android Phone Mockup -->
-        <div class="phone-stage" id="phone-demo">
+        <!-- Right Column: Android + Desktop interactive mockups -->
+        <div class="demo-ecosystem-shell" id="phone-demo">
+          <div class="platform-tabs" role="tablist" aria-label="Preview platform">
+            <button type="button" class="platform-tab active" data-platform="mobile" role="tab" aria-selected="true">&#128241; Android Mobile</button>
+            <button type="button" class="platform-tab" data-platform="desktop" role="tab" aria-selected="false">&#128187; Windows Desktop</button>
+          </div>
+
+          <div class="demo-view active" id="demo-mobile-view">
+        <div class="phone-stage">
           <div class="phone-frame" id="phone-frame">
             <div class="phone-screen">
               <canvas id="phone-cosmic-canvas" aria-hidden="true"></canvas>
@@ -1573,6 +1880,7 @@
                       <div class="np-foreground-info">
                         <div class="np-track-title" id="np-title">Celestia Aurora</div>
                         <div class="np-track-artist" id="np-artist">Lunaria Synth Orchestra &bull; Starlight Odyssey</div>
+                        <span class="pc-output-badge" id="pc-remote-badge" style="display:none;" title="Playing on Desktop speakers">&#128421; Playing on PC</span>
                       </div>
 
                       <div class="np-utility-row">
@@ -1689,7 +1997,7 @@
                 <div class="phone-pane" id="pane-online">
                   <div class="online-search-box">
                     <span style="color:var(--secondary-accent);" aria-hidden="true">&#128269;</span>
-                    <input type="text" class="online-search-input" id="online-search-input" placeholder="Keyless YouTube InnerTube search..." aria-label="Search online tracks" />
+                    <input type="text" class="online-search-input" id="online-search-input" placeholder="InnerTube fast search — stream &amp; MP3 download..." aria-label="Search online tracks" />
                   </div>
 
                   <div class="online-subtabs">
@@ -1724,9 +2032,56 @@
 
           <!-- Visualizer Style Switcher Pills -->
           <div class="vis-style-pills" role="group" aria-label="Visualizer style switcher">
-            <button type="button" class="vis-pill active" data-vis-style="led">Neon LED Spectrum</button>
-            <button type="button" class="vis-pill" data-vis-style="aurora">Liquid Aurora Wave</button>
-            <button type="button" class="vis-pill" data-vis-style="cyber">Cyber Pulse</button>
+            <button type="button" class="vis-pill active" data-vis-style="led">LED_SPECTRUM</button>
+            <button type="button" class="vis-pill" data-vis-style="aurora">AURORA_WAVE</button>
+            <button type="button" class="vis-pill" data-vis-style="cyber">CYBER_PULSE</button>
+          </div>
+          </div>
+
+          <div class="demo-view" id="demo-desktop-view">
+            <div class="desktop-stage">
+              <div class="desktop-frame" id="desktop-frame">
+                <div class="desktop-screen">
+                  <aside class="desk-sidebar" aria-label="Desktop sidebar">
+                    <div class="desk-brand">LUNARIA</div>
+                    <div class="desk-nav-item active">Local Library</div>
+                    <div class="desk-nav-item">Online Play</div>
+                    <div class="desk-nav-item">Sync</div>
+                    <div class="desk-nav-item">Settings</div>
+                  </aside>
+                  <div class="desk-main">
+                    <div class="desk-topbar">
+                      <div class="desk-search">InnerTube fast search&hellip;</div>
+                      <span class="desk-sync-pill">&#128225; Synced</span>
+                    </div>
+                    <div class="desk-grid" aria-label="Album grid">
+                      <div class="desk-tile" style="background:linear-gradient(135deg,#9C47FC,#00E5FF);"><span>Celestia Aurora</span></div>
+                      <div class="desk-tile" style="background:linear-gradient(135deg,#FF2A85,#A855F7);"><span>Neon Drift</span></div>
+                      <div class="desk-tile" style="background:linear-gradient(135deg,#00FF88,#00E5FF);"><span>Midnight Run</span></div>
+                      <div class="desk-tile" style="background:linear-gradient(135deg,#FFB800,#FF2A2A);"><span>Solar Pulse</span></div>
+                      <div class="desk-tile" style="background:linear-gradient(135deg,#01CDFE,#B967FF);"><span>Vapor Lane</span></div>
+                      <div class="desk-tile" style="background:linear-gradient(135deg,#39FF14,#05D9E8);"><span>Matrix Echo</span></div>
+                    </div>
+                  </div>
+                  <aside class="desk-now-panel" aria-label="Desktop now playing">
+                    <div class="desk-art" id="desk-art-block"></div>
+                    <div class="desk-np-title" id="desk-title">Celestia Aurora</div>
+                    <div class="desk-np-artist" id="desk-artist">Lunaria Synth Orchestra</div>
+                    <canvas id="desktop-visualizer-canvas" height="72" aria-hidden="true"></canvas>
+                    <p class="desk-lyric-snippet" id="desk-lyrics">
+                      Stars ignite the velvet sky<br />
+                      <em>We ride the aurora line tonight</em><br />
+                      Neon hearts in stereo
+                    </p>
+                  </aside>
+                </div>
+              </div>
+            </div>
+            <div class="vis-style-pills" role="group" aria-label="Desktop visualizer style (shared)">
+              <button type="button" class="vis-pill active" data-vis-style="led">LED_SPECTRUM</button>
+              <button type="button" class="vis-pill" data-vis-style="aurora">AURORA_WAVE</button>
+              <button type="button" class="vis-pill" data-vis-style="cyber">CYBER_PULSE</button>
+            </div>
           </div>
         </div>
       </section>
@@ -1735,47 +2090,62 @@
       <section class="section reveal" id="features">
         <div class="section-head">
           <div class="section-eyebrow">Engineering Highlights</div>
-          <h2 class="section-title">Crafted for Audiophiles &amp; Fluid Motion</h2>
+          <h2 class="section-title">Android + Desktop, One Neon Universe</h2>
           <p class="section-desc">
-            Every layer of Lunaria balances zero-compromise DSP headroom, keyless streaming freedom, and 60fps Jetpack Compose visual choreography.
+            v3.0.2 unifies offline libraries, keyless online play, Wi-Fi pairing, and PC remote sessions—with the same Song Page,
+            visualizer styles, and persisted 8-band EQ across Kotlin Compose and Tauri + React.
           </p>
         </div>
 
         <div class="bento-grid">
           <article class="glass-card bento-card wide">
-            <div class="bento-icon" aria-hidden="true">&#9881;</div>
-            <h3>Dual-Mode Architecture</h3>
+            <div class="bento-icon" aria-hidden="true">&#128225;</div>
+            <h3>Wi-Fi Sync &amp; PC Remote Control</h3>
             <p>
-              Seamlessly switch between a high-speed offline MediaStore library (FLAC, WAV, MP3, OGG, M4A) and an
-              ad-free Online Play hub powered by keyless YouTube InnerTube search and direct audio stream extraction via NewPipeExtractor.
+              Pair phone and desktop on the same network with a QR code and 4-digit PIN. Browse synced libraries, then hand off playback to the PC—
+              the phone keeps full Now Playing chrome with a glowing <strong>Playing on PC</strong> badge while speakers output from Windows.
             </p>
             <div class="bento-tag-row">
-              <span class="tag-chip">MediaStore</span>
-              <span class="tag-chip">Keyless InnerTube</span>
-              <span class="tag-chip">NewPipeExtractor v0.27.1</span>
+              <span class="tag-chip">QR + PIN</span>
+              <span class="tag-chip">Axum Sync Server</span>
+              <span class="tag-chip">Remote Commands</span>
+            </div>
+          </article>
+
+          <article class="glass-card bento-card wide">
+            <div class="bento-icon" aria-hidden="true">&#9881;</div>
+            <h3>Offline + Online Play (Both Apps)</h3>
+            <p>
+              Local MediaStore / folder libraries on Android and Desktop, plus Online Play with InnerTube fast search.
+              Streams resolve through NewPipeExtractor on mobile and bundled <code>yt-dlp</code> + <code>ffmpeg</code> on Desktop—downloads embed ID3v2.3 tags with <code>APIC</code> cover art, without flashing a CMD window.
+            </p>
+            <div class="bento-tag-row">
+              <span class="tag-chip">InnerTube</span>
+              <span class="tag-chip">Stream Proxy :4785</span>
+              <span class="tag-chip">MP3 + APIC</span>
             </div>
           </article>
 
           <article class="glass-card bento-card wide">
             <div class="bento-icon" aria-hidden="true">&#9778;</div>
-            <h3>8-Band Equalizer &amp; Auto-Preamp Safeguard</h3>
+            <h3>Persisted 8-Band EQ &amp; Auto-Preamp</h3>
             <p>
-              A unified 8-band interface (60Hz to 16kHz) mathematically interpolated onto any Android device&apos;s hardware DSP bands,
-              paired with a real-time anti-clipping safeguard that attenuates LoudnessEnhancer preamp and ExoPlayer gain to preserve headroom.
+              Unified 60Hz&ndash;16kHz sliders on Android hardware DSP and Desktop Web Audio, with anti-clipping auto-preamp safeguards.
+              EQ curves and power state persist across cold starts via DataStore (mobile) and local settings (desktop).
             </p>
             <div class="bento-tag-row">
-              <span class="tag-chip">Logarithmic Interpolation</span>
-              <span class="tag-chip">Anti-Clipping Headroom</span>
-              <span class="tag-chip">BassBoost + Virtualizer</span>
+              <span class="tag-chip">DataStore Persist</span>
+              <span class="tag-chip">Anti-Clipping</span>
+              <span class="tag-chip">Web Audio Graph</span>
             </div>
           </article>
 
           <article class="glass-card bento-card">
             <div class="bento-icon" aria-hidden="true">&#127926;</div>
-            <h3>36-Band Log FFT Visualizer</h3>
+            <h3>36-Band AGC FFT Visualizer</h3>
             <p>
-              Captures real-time FFT spectrum data with Dynamic Auto-Gain Control, soft-knee <code>tanh</code> compression,
-              and an 82% visual ceiling across 3 switchable renderers: Neon LED Spectrum, Liquid Aurora Wave, and Cyber Pulse.
+              Real-time spectrum with dynamic auto-gain, soft-knee <code>tanh</code> compression, and an 82% visual ceiling across
+              <code>LED_SPECTRUM</code>, <code>AURORA_WAVE</code>, and <code>CYBER_PULSE</code>—Android Visualizer FFT and Desktop <code>AnalyserNode</code>.
             </p>
             <div class="bento-tag-row">
               <span class="tag-chip">Dynamic AGC</span>
@@ -1785,10 +2155,10 @@
 
           <article class="glass-card bento-card">
             <div class="bento-icon" aria-hidden="true">&#128191;</div>
-            <h3>Spinning Vinyl &amp; Live Synced Lyrics</h3>
+            <h3>Song Page: Art &harr; Vinyl &harr; Lyrics</h3>
             <p>
-              Tap album artwork to reveal a spinning vinyl disc with pause-angle freeze and transparent, glowing LRC lyrics
-              fetched via LRCLIB with smart YouTube tag cleaning and tap-to-seek timestamps.
+              Tap artwork to open the Song Page—album art, spinning vinyl with pause-angle freeze, and large smooth LRCLIB-synced lyrics with tap-to-seek.
+              Desktop uses a Spotify-style three-column shell with the same neon Song Page overlay.
             </p>
             <div class="bento-tag-row">
               <span class="tag-chip">LRCLIB API</span>
@@ -1797,15 +2167,16 @@
           </article>
 
           <article class="glass-card bento-card">
-            <div class="bento-icon" aria-hidden="true">&#128070;</div>
-            <h3>Fluid Gesture Navigation</h3>
+            <div class="bento-icon" aria-hidden="true">&#128187;</div>
+            <h3>Windows Desktop (Tauri 2)</h3>
             <p>
-              Pinch-to-zoom dynamically scales album grids between 1 and 4 columns, vertical swipe-down dismisses Now Playing,
-              and horizontal swipes smoothly navigate back from details and Equalizer screens.
+              React + TypeScript UI in a lightweight Tauri 2 shell with NSIS installer, Start Menu + Desktop shortcuts,
+              CORS-safe stream proxy, and cosmic particle backdrops matching the Android midnight palette.
             </p>
             <div class="bento-tag-row">
-              <span class="tag-chip">Pinch 1&ndash;4 Grid</span>
-              <span class="tag-chip">Swipe Gestures</span>
+              <span class="tag-chip">Tauri 2</span>
+              <span class="tag-chip">React + Vite</span>
+              <span class="tag-chip">NSIS x64</span>
             </div>
           </article>
 
@@ -1846,44 +2217,44 @@
       <section class="section reveal" id="architecture">
         <div class="section-head">
           <div class="section-eyebrow">Tech Stack &amp; Audio Pipeline</div>
-          <h2 class="section-title">Modern Android Audio Architecture</h2>
+          <h2 class="section-title">Cross-Platform Midnight Stack</h2>
           <p class="section-desc">
-            Built cleanly around Media3 ExoPlayer session hooks, hardware audiofx DSP, and declarative Compose state flows.
+            Android Media3 + hardware DSP on one side; Tauri 2 + Axum sync/remote + Web Audio on the other—shared neon design tokens and feature parity.
           </p>
         </div>
 
         <div class="tech-grid">
           <div class="tech-badge">
-            <span class="tech-name">Kotlin</span>
-            <span class="tech-role">Coroutines &amp; StateFlow</span>
+            <span class="tech-name">Kotlin + Compose</span>
+            <span class="tech-role">Android v3.0.2 UI</span>
           </div>
           <div class="tech-badge">
-            <span class="tech-name">Jetpack Compose</span>
-            <span class="tech-role">Canvas &amp; AnimatedContent</span>
+            <span class="tech-name">Tauri 2 + React</span>
+            <span class="tech-role">Windows Desktop UI</span>
           </div>
           <div class="tech-badge">
             <span class="tech-name">Media3 / ExoPlayer</span>
-            <span class="tech-role">Gapless &amp; Stream Playback</span>
+            <span class="tech-role">Gapless Mobile Playback</span>
           </div>
           <div class="tech-badge">
-            <span class="tech-name">Coil</span>
-            <span class="tech-role">Embedded &amp; Remote Art</span>
+            <span class="tech-name">Axum (Rust)</span>
+            <span class="tech-role">Sync :4786 &amp; Remote API</span>
           </div>
           <div class="tech-badge">
-            <span class="tech-name">DataStore</span>
-            <span class="tech-role">Themes, Style &amp; Library</span>
-          </div>
-          <div class="tech-badge">
-            <span class="tech-name">OkHttp</span>
-            <span class="tech-role">InnerTube &amp; Downloader</span>
+            <span class="tech-name">yt-dlp + FFmpeg</span>
+            <span class="tech-role">Desktop Streams &amp; MP3</span>
           </div>
           <div class="tech-badge">
             <span class="tech-name">NewPipeExtractor</span>
-            <span class="tech-role">Direct Audio Stream URLs</span>
+            <span class="tech-role">Android Stream URLs</span>
           </div>
           <div class="tech-badge">
-            <span class="tech-name">LRCLIB API</span>
-            <span class="tech-role">Synced LRC Lyrics Engine</span>
+            <span class="tech-name">Web Audio API</span>
+            <span class="tech-role">Desktop FFT Analyser</span>
+          </div>
+          <div class="tech-badge">
+            <span class="tech-name">LRCLIB</span>
+            <span class="tech-role">Synced Lyrics Both Apps</span>
           </div>
         </div>
 
@@ -1891,39 +2262,66 @@
           <div class="pipeline-title">End-to-End Audio &amp; Visualization Pipeline</div>
           <div class="pipeline-flow">
             <div class="pipe-node">
-              <strong>1. Media Sources</strong>
-              <span>Local MediaStore URIs or InnerTube + NewPipeExtractor streams</span>
+              <strong>1. Sources</strong>
+              <span>Local files, InnerTube search, yt-dlp/FFmpeg or NewPipeExtractor streams</span>
             </div>
             <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
             <div class="pipe-node">
-              <strong>2. PlaybackManager</strong>
-              <span>Media3 ExoPlayer with Music AudioAttributes &amp; Session ID listener</span>
+              <strong>2. Playback</strong>
+              <span>ExoPlayer (Android) or HTML5 + CORS proxy (Desktop)</span>
             </div>
             <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
             <div class="pipe-node">
-              <strong>3. Dual Audio Hooks</strong>
-              <span>AudioFxManager (8-Band EQ + Preamp) &amp; VisualizerManager (36-Band AGC FFT)</span>
+              <strong>3. DSP + FFT</strong>
+              <span>8-band EQ + AGC visualizer (hardware FX or Web Audio graph)</span>
             </div>
             <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
             <div class="pipe-node">
-              <strong>4. Compose UI Layer</strong>
-              <span>NeonVisualizer styles, Spinning Vinyl, &amp; LRCLIB tap-to-seek lyrics</span>
+              <strong>4. UI + Sync</strong>
+              <span>Song Page vinyl/lyrics, Wi-Fi sync, PC remote badge &amp; commands</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="section reveal" id="download">
+        <div class="section-head">
+          <div class="section-eyebrow">Get Lunaria v3.0.2</div>
+          <h2 class="section-title">Install Android &amp; Windows Builds</h2>
+          <p class="section-desc">
+            Official release artifacts on GitHub. Android build targets <code>arm64-v8a</code> only; Windows installer is 64-bit NSIS with shortcuts.
+          </p>
+        </div>
+        <div class="download-grid">
+          <article class="glass-card download-card">
+            <h3>&#128241; Lunaria.apk</h3>
+            <p>Android 8+ · Jetpack Compose player · Wi-Fi sync &amp; PC remote · ~40&nbsp;MiB</p>
+            <a class="btn btn-primary" href="https://github.com/DragonzEMP/Lunaria/releases/download/v3.0.2/Lunaria.apk" target="_blank" rel="noopener noreferrer">Download APK</a>
+          </article>
+          <article class="glass-card download-card">
+            <h3>&#128187; Lunaria_3.0.2_x64-setup.exe</h3>
+            <p>Windows 10/11 · Tauri desktop + bundled yt-dlp/ffmpeg · ~120&nbsp;MiB</p>
+            <a class="btn btn-primary" href="https://github.com/DragonzEMP/Lunaria/releases/download/v3.0.2/Lunaria_3.0.2_x64-setup.exe" target="_blank" rel="noopener noreferrer">Download Windows Installer</a>
+          </article>
+          <article class="glass-card download-card">
+            <h3>&#128100; Creator</h3>
+            <p>Built by DRAGONzEMP · Midnight &amp; Neon design · Portfolio &amp; more projects.</p>
+            <a class="btn btn-secondary" href="https://portfolio-mu-swart-alhbvk5tux.vercel.app/" target="_blank" rel="noopener noreferrer">Visit Portfolio</a>
+          </article>
         </div>
       </section>
     </main>
 
     <!-- Footer -->
     <footer class="footer">
-      <div>&copy; 2026 DRAGONzEMP &bull; Lunaria v2.5</div>
+      <div>&copy; 2026 DRAGONzEMP &bull; Lunaria v3.0.2</div>
       <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
-        <a href="https://github.com/DragonzEMP/Lunaria" target="_blank" rel="noopener noreferrer">
-          github.com/DragonzEMP/Lunaria
+        <a href="https://github.com/DragonzEMP/Lunaria/releases/tag/v3.0.2" target="_blank" rel="noopener noreferrer">
+          Release v3.0.2
         </a>
-        <!-- TODO: Optional APK download link — uncomment and point href to your hosted Lunaria.apk release URL
-        <a href="https://github.com/DragonzEMP/Lunaria/releases" target="_blank" rel="noopener noreferrer">Download APK</a>
-        -->
+        <a href="https://portfolio-mu-swart-alhbvk5tux.vercel.app/" target="_blank" rel="noopener noreferrer">
+          Portfolio
+        </a>
       </div>
     </footer>
   </div>
@@ -2024,10 +2422,39 @@
       }
 
       document.getElementById("scroll-demo-btn").addEventListener("click", () => {
+        const shell = document.getElementById("phone-demo");
+        shell.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "center" });
         const frame = document.getElementById("phone-frame");
-        frame.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "center" });
         frame.classList.add("demo-highlight");
         setTimeout(() => frame.classList.remove("demo-highlight"), 1400);
+      });
+
+      const demoMobileView = document.getElementById("demo-mobile-view");
+      const demoDesktopView = document.getElementById("demo-desktop-view");
+      const desktopFrame = document.getElementById("desktop-frame");
+      document.querySelectorAll(".platform-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const isMobile = tab.dataset.platform === "mobile";
+          document.querySelectorAll(".platform-tab").forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle("active", active);
+            t.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          demoMobileView.classList.toggle("active", isMobile);
+          demoDesktopView.classList.toggle("active", !isMobile);
+          const frame = document.getElementById("phone-frame");
+          if (isMobile) {
+            frame.classList.add("demo-highlight");
+            desktopFrame.classList.remove("demo-highlight");
+          } else {
+            desktopFrame.classList.add("demo-highlight");
+            frame.classList.remove("demo-highlight");
+          }
+          setTimeout(() => {
+            frame.classList.remove("demo-highlight");
+            desktopFrame.classList.remove("demo-highlight");
+          }, 1200);
+        });
       });
 
       // =========================================================
@@ -2197,6 +2624,18 @@
 
         drawTrackArtwork(albumArtCanvas, t.pal);
         drawTrackArtwork(discArtCanvas, t.pal);
+        const deskTitle = document.getElementById("desk-title");
+        const deskArtist = document.getElementById("desk-artist");
+        const deskArt = document.getElementById("desk-art-block");
+        if (deskTitle) deskTitle.textContent = t.title;
+        if (deskArtist) deskArtist.textContent = t.artist;
+        if (deskArt) {
+          deskArt.style.background = `linear-gradient(135deg, ${t.pal[0]}, ${t.pal[1]})`;
+        }
+        const pcBadge = document.getElementById("pc-remote-badge");
+        if (pcBadge) {
+          pcBadge.style.display = state.isPlaying && state.trackIndex === 1 ? "inline-flex" : "none";
+        }
         renderLyricsList();
         syncTimeUI();
       }
@@ -2890,6 +3329,21 @@
         lastTs = now;
         updateAudioSimulation(dt);
         drawVisualizer();
+        const deskVisCanvas = document.getElementById("desktop-visualizer-canvas");
+        if (deskVisCanvas && demoDesktopView.classList.contains("active")) {
+          const dRect = deskVisCanvas.getBoundingClientRect();
+          if (dRect.width > 0) {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (deskVisCanvas.width !== Math.floor(dRect.width * dpr)) {
+              deskVisCanvas.width = Math.floor(dRect.width * dpr);
+              deskVisCanvas.height = Math.floor(dRect.height * dpr);
+            }
+            const dctx = deskVisCanvas.getContext("2d");
+            dctx.setTransform(1, 0, 0, 1, 0, 0);
+            dctx.clearRect(0, 0, deskVisCanvas.width, deskVisCanvas.height);
+            dctx.drawImage(visCanvas, 0, 0, deskVisCanvas.width, deskVisCanvas.height);
+          }
+        }
         requestAnimationFrame(mainLoop);
       }
 

@@ -1900,7 +1900,7 @@
         { type: 'link', text: '• Neon Snake — Modernized Classic Game', url: 'https://neon-snake-swart-beta.vercel.app' },
         { type: 'link', text: '• UNO Online — Interactive Multiplayer Logic', url: 'https://uno-six-iota.vercel.app' },
         { type: 'link', text: '• DeskBuddy — Electron + Win32 Desktop Companion', url: 'Projects/DeskBuddy.html' },
-        { type: 'link', text: '• Lunaria — Kotlin Compose Audio & Streaming Engine', url: 'Projects/lunaria-showcase.html' },
+        { type: 'link', text: '• Lunaria v3.0.2 — Android + Windows Music Ecosystem', url: 'Projects/lunaria-showcase.html' },
         { type: 'link', text: '• Gear Club — Android 17 Smali & ARM64 IL2CPP Patch', url: 'Projects/Gear%20club.html' },
         { type: 'link', text: '• Wireless Monitor — Windows Peripheral Battery Dashboard', url: 'Projects/Wireless.html' }
       ],
