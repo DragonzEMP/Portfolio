@@ -1882,7 +1882,7 @@
       ],
       about: () => [
         { type: 'highlight', text: 'Syed Ridwan Ahmed Fahim — Custom Web Developer & UI Designer' },
-        { type: 'text', text: 'CSE graduate blending UI Design & Custom Web Development with Data Science, Electron/Win32 desktop apps (DeskBuddy), native Kotlin audio apps (Lunaria), and ARM64 Android reverse engineering (Gear Club).' }
+        { type: 'text', text: 'CSE graduate shipping bespoke websites and UI systems with a Data Science foundation. Client work: responsive, maintainable frontends. Side builds: DeskBuddy (Electron + Win32), Lunaria (Android + Windows), Gear Club (ARM64 IL2CPP). Highlights: 10+ end-to-end builds · 15+ client sites · 3+ research papers · 100+ AI-assisted dev sessions.' }
       ],
       skills: () => [
         { type: 'highlight', text: 'Technical Proficiencies:' },
