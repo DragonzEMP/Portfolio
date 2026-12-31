@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <radialGradient id="aura-athena" cx="50%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.42"/>
+      <stop offset="50%" stop-color="#1e1b4b" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#050508" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="neon-edge-athena" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="45%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <pattern id="grid-athena" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow-athena" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#aura-athena)"/>
+  <rect width="600" height="800" fill="url(#grid-athena)"/>
+
+  <g transform="translate(48, 54)">
+    <text font-family="'Inter', -apple-system, sans-serif" font-size="15" font-weight="700" fill="rgba(255,255,255,0.7)" letter-spacing="2.5">WINDOWS MUSIC VISUALIZER</text>
+  </g>
+
+  <g transform="translate(450, 42)">
+    <rect width="102" height="30" rx="15" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+    <text x="51" y="20" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">v1.0.3 Tauri</text>
+  </g>
+
+  <g filter="url(#shadow-athena)">
+    <rect x="148" y="268" width="304" height="188" rx="22" fill="#000" stroke="url(#neon-edge-athena)" stroke-width="5"/>
+    <text x="300" y="340" font-family="'Inter', sans-serif" font-size="42" font-weight="200" fill="rgba(216,205,184,0.9)" text-anchor="middle">22:33</text>
+    <text x="300" y="385" font-family="'Inter', sans-serif" font-size="20" font-weight="700" fill="rgba(255,255,255,0.92)" text-anchor="middle" letter-spacing="3">NEON HEARTS</text>
+    <rect x="190" y="430" width="18" height="55" rx="8" fill="#22d3ee" opacity="0.9"/>
+    <rect x="218" y="410" width="18" height="75" rx="8" fill="#38bdf8"/>
+    <rect x="246" y="395" width="18" height="90" rx="8" fill="#818cf8"/>
+    <rect x="274" y="405" width="18" height="80" rx="8" fill="#a855f7"/>
+    <rect x="302" y="388" width="18" height="97" rx="8" fill="#ec4899"/>
+    <rect x="330" y="408" width="18" height="77" rx="8" fill="#a855f7"/>
+    <rect x="358" y="422" width="18" height="63" rx="8" fill="#22d3ee"/>
+    <rect x="386" y="438" width="18" height="47" rx="8" fill="#38bdf8"/>
+  </g>
+
+  <g transform="translate(48, 620)">
+    <text font-family="'Inter', -apple-system, sans-serif" font-size="38" font-weight="900" fill="#ffffff" letter-spacing="-1">Athena</text>
+    <text y="32" font-family="'Inter', sans-serif" font-size="16" font-weight="500" fill="rgba(255,255,255,0.68)">Kinetic Lyrics &amp; WASAPI Visualizer</text>
+    <g transform="translate(0, 56)">
+      <g transform="translate(0, 0)">
+        <rect width="105" height="28" rx="14" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <text x="52.5" y="18" font-family="'Inter', sans-serif" font-size="12" font-weight="600" fill="rgba(255,255,255,0.85)" text-anchor="middle">Tauri 2</text>
+      </g>
+      <g transform="translate(115, 0)">
+        <rect width="105" height="28" rx="14" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <text x="52.5" y="18" font-family="'Inter', sans-serif" font-size="12" font-weight="600" fill="rgba(255,255,255,0.85)" text-anchor="middle">Rust</text>
+      </g>
+      <g transform="translate(230, 0)">
+        <rect width="105" height="28" rx="14" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <text x="52.5" y="18" font-family="'Inter', sans-serif" font-size="12" font-weight="600" fill="rgba(255,255,255,0.85)" text-anchor="middle">WASAPI</text>
+      </g>
+    </g>
+  </g>
+</svg>

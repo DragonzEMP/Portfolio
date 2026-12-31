@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Athena v1.0.3 — Windows Music Visualizer &amp; Kinetic Lyrics</title>
+    <meta
+      name="description"
+      content="Athena is a Windows desktop music visualizer with WASAPI loopback audio, neon edge overlay, kinetic lyrics screensaver, multi-monitor support, and LRCLIB synced lyrics."
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='16' font-weight='800' fill='%23050508' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" type="image/svg+xml" />
+    <style>
+      :root {
+        --bg: #050508;
+        --surface: rgba(255, 255, 255, 0.06);
+        --border: rgba(255, 255, 255, 0.1);
+        --text: #f4f4f8;
+        --muted: rgba(255, 255, 255, 0.55);
+        --cyan: #22d3ee;
+        --violet: #a855f7;
+        --pink: #ec4899;
+        --font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+        --radius: 20px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        font-family: var(--font);
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: var(--cyan);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .wrap {
+        width: min(1100px, 92vw);
+        margin: 0 auto;
+      }
+      header.hero {
+        position: relative;
+        padding: 4.5rem 0 3.5rem;
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: -40% -20%;
+        background: radial-gradient(
+            ellipse 55% 45% at 20% 20%,
+            rgba(34, 211, 238, 0.14),
+            transparent 55%
+          ),
+          radial-gradient(
+            ellipse 50% 40% at 80% 30%,
+            rgba(168, 85, 247, 0.12),
+            transparent 50%
+          );
+        pointer-events: none;
+      }
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+      }
+      .badge {
+        font-size: 0.7rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(0, 0, 0, 0.35);
+        color: var(--muted);
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        align-items: center;
+      }
+      @media (min-width: 900px) {
+        .hero-grid {
+          grid-template-columns: 1.05fr 0.95fr;
+        }
+      }
+      .hero h1 {
+        font-size: clamp(2.5rem, 6vw, 3.75rem);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin: 0 0 1rem;
+      }
+      .hero p.lead {
+        font-size: 1.05rem;
+        color: var(--muted);
+        max-width: 38rem;
+        margin: 0 0 1.5rem;
+      }
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.7rem 1.15rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        border: 1px solid var(--border);
+        transition: background 0.2s, transform 0.15s;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(168, 85, 247, 0.2));
+        color: #fff;
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        text-decoration: none;
+        background: linear-gradient(135deg, rgba(34, 211, 238, 0.35), rgba(168, 85, 247, 0.28));
+      }
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--muted);
+      }
+      .btn-ghost:hover {
+        color: #fff;
+        text-decoration: none;
+      }
+      .logo-mark {
+        width: 4.5rem;
+        height: 4.5rem;
+        border-radius: 1.1rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 0 40px rgba(34, 211, 238, 0.25);
+      }
+      /* Neon preview frame */
+      .preview-stage {
+        position: relative;
+        aspect-ratio: 16 / 10;
+        border-radius: var(--radius);
+        background: #000;
+        overflow: hidden;
+        --pulse: 0.35;
+      }
+      .preview-stage::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        padding: 3px;
+        border-radius: inherit;
+        background: conic-gradient(
+          from var(--spin, 0deg),
+          #22d3ee,
+          #a855f7,
+          #ec4899,
+          #4ade80,
+          #60a5fa,
+          #22d3ee
+        );
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        opacity: calc(0.65 + var(--pulse) * 0.35);
+        filter: blur(0.3px);
+        animation: spinHue 12s linear infinite;
+      }
+      .preview-stage::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        box-shadow: inset 0 0 60px rgba(34, 211, 238, calc(0.12 + var(--pulse) * 0.2)),
+          inset 0 0 120px rgba(168, 85, 247, calc(0.08 + var(--pulse) * 0.15));
+        pointer-events: none;
+        border-radius: inherit;
+      }
+      @keyframes spinHue {
+        to {
+          --spin: 360deg;
+        }
+      }
+      @property --spin {
+        syntax: "<angle>";
+        initial-value: 0deg;
+        inherits: false;
+      }
+      .preview-inner {
+        position: absolute;
+        inset: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 0.5rem;
+        z-index: 1;
+      }
+      .preview-inner .time {
+        font-size: clamp(2rem, 5vw, 2.75rem);
+        font-weight: 200;
+        color: rgba(216, 205, 184, 0.9);
+        font-variant-numeric: tabular-nums;
+      }
+      .preview-inner .lyric {
+        font-size: clamp(1rem, 2.5vw, 1.35rem);
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: rgba(255, 255, 255, 0.92);
+      }
+      section {
+        padding: 3rem 0;
+      }
+      section h2 {
+        font-size: 1.65rem;
+        letter-spacing: -0.02em;
+        margin: 0 0 0.35rem;
+      }
+      section .sub {
+        color: var(--muted);
+        margin: 0 0 2rem;
+        max-width: 42rem;
+      }
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1rem;
+      }
+      .card {
+        padding: 1.25rem 1.35rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        backdrop-filter: blur(16px);
+      }
+      .card h3 {
+        margin: 0 0 0.5rem;
+        font-size: 1rem;
+      }
+      .card p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .pill-cloud {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+      }
+      .pill {
+        font-size: 0.68rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 0.3rem 0.65rem;
+        border-radius: 999px;
+        background: rgba(34, 211, 238, 0.12);
+        border: 1px solid rgba(34, 211, 238, 0.22);
+        color: rgba(255, 255, 255, 0.75);
+      }
+      .pipeline {
+        display: grid;
+        gap: 0.75rem;
+        margin-top: 1rem;
+      }
+      .pipe-step {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+        padding: 1rem 1.1rem;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: rgba(0, 0, 0, 0.35);
+      }
+      .pipe-num {
+        flex-shrink: 0;
+        width: 1.75rem;
+        height: 1.75rem;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--cyan), var(--violet));
+        color: #000;
+      }
+      .install-box {
+        padding: 1.5rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: linear-gradient(145deg, rgba(34, 211, 238, 0.08), rgba(0, 0, 0, 0.5));
+      }
+      .install-box code {
+        font-size: 0.85rem;
+        background: rgba(0, 0, 0, 0.45);
+        padding: 0.15rem 0.45rem;
+        border-radius: 6px;
+      }
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 2.5rem 0 3rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .credits {
+        display: grid;
+        gap: 0.75rem;
+        margin-top: 1.25rem;
+      }
+      .credits strong {
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="logo-mark" role="img" aria-label="Athena" style="display:grid;place-items:center;background:linear-gradient(135deg,#22d3ee,#a855f7);color:#050508;font-size:2rem;font-weight:800;font-family:system-ui,sans-serif;">A</div>
+          <div class="badge-row">
+            <span class="badge">v1.0.3</span>
+            <span class="badge">Windows 10 / 11</span>
+            <span class="badge">Tauri v2</span>
+          </div>
+          <h1>Athena</h1>
+          <p class="lead">
+            A Windows-only desktop music visualizer and kinetic lyrics experience inspired by
+            cinematic neon UIs. Real-time WASAPI loopback audio, a dual-layer edge glow overlay,
+            fullscreen screensaver lyrics, multi-monitor blackout, and synced lyrics from LRCLIB —
+            with Spotify, YouTube Music, and system media (SMTC) bridges.
+          </p>
+          <div class="cta-row">
+            <a
+              class="btn btn-primary"
+              href="https://github.com/DragonzEMP/athena-win"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub — athena-win
+            </a>
+            <a class="btn btn-ghost" href="#install">Install</a>
+            <a class="btn btn-ghost" href="#features">Features</a>
+          </div>
+        </div>
+        <div aria-label="Neon edge glow preview">
+          <div class="preview-stage" id="glowPreview">
+            <div class="preview-inner">
+              <span style="font-size: 0.65rem; letter-spacing: 0.2em; color: rgba(255,255,255,0.35)">
+                SCREENSAVER PREVIEW
+              </span>
+              <div class="time" id="previewClock">00:00</div>
+              <p class="lyric">Neon hearts in stereo</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="features">
+        <div class="wrap">
+          <h2>Built for late-night listening</h2>
+          <p class="sub">
+            Athena ships as a compact player, a click-through overlay, and a room-scale screensaver
+            — all driven by the same Rust audio engine and persisted settings.
+          </p>
+          <div class="card-grid">
+            <article class="card">
+              <h3>WASAPI 60 Hz audio engine</h3>
+              <p>
+                Loopback capture via <code>cpal</code>, FFT spectrum with <code>rustfft</code>, and
+                low-latency frames over <code>rtrb</code> for bass, mid, treble, and beat-reactive
+                visuals.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Dual-layer neon overlay</h3>
+              <p>
+                Click-through overlay window with crisp core bezel and soft bloom — intensity,
+                thickness, blur, and audio reactivity from Settings. Optional <strong>RGB mode</strong>
+                cycles a vibrant perimeter gradient.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Kinetic lyrics screensaver</h3>
+              <p>
+                Word-synced karaoke lighting, 680ms line fades, intro hiding, clock + date, and mouse /
+                Esc dismiss — readable spacing for across-the-room viewing.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Multi-monitor support</h3>
+              <p>
+                Primary, cursor, or all displays. “All” puts clock + lyrics on the primary monitor
+                and neon blackout stages on secondary displays.
+              </p>
+            </article>
+            <article class="card">
+              <h3>LRCLIB + media bridges</h3>
+              <p>
+                Synced lyrics from LRCLIB with local cache. WinRT SMTC for system players, optional
+                Spotify Web API and YTMDesktop companion, plus a local WebSocket bridge.
+              </p>
+            </article>
+            <article class="card">
+              <h3>RGB edge glow mode</h3>
+              <p>
+                Toggle RGB in Settings to animate a rainbow perimeter on overlay, screensaver, and
+                blackout windows while keeping audio-driven punch on beats and bass.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="stack">
+        <div class="wrap">
+          <h2>Stack</h2>
+          <p class="sub">Rust backend, React frontend, Windows-native media and audio.</p>
+          <div class="pill-cloud">
+            <span class="pill">Tauri 2</span>
+            <span class="pill">Rust</span>
+            <span class="pill">React 19</span>
+            <span class="pill">TypeScript</span>
+            <span class="pill">Vite 8</span>
+            <span class="pill">Tailwind CSS v4</span>
+            <span class="pill">WASAPI</span>
+            <span class="pill">WinRT SMTC</span>
+            <span class="pill">LRCLIB</span>
+            <span class="pill">NSIS x64</span>
+          </div>
+          <div class="pipeline">
+            <div class="pipe-step">
+              <span class="pipe-num">1</span>
+              <div>
+                <strong>Capture</strong> — WASAPI loopback output, beat + band extraction at ~60 Hz.
+              </div>
+            </div>
+            <div class="pipe-step">
+              <span class="pipe-num">2</span>
+              <div>
+                <strong>Media</strong> — SMTC metadata, Spotify/YTM, artwork cache, accent color.
+              </div>
+            </div>
+            <div class="pipe-step">
+              <span class="pipe-num">3</span>
+              <div>
+                <strong>UI</strong> — Player, overlay glow, screensaver lyrics, multi-window blackout.
+              </div>
+            </div>
+            <div class="pipe-step">
+              <span class="pipe-num">4</span>
+              <div>
+                <strong>Lyrics</strong> — LRCLIB fetch, word timelines, kinetic highlight in rAF.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="install">
+        <div class="wrap">
+          <h2>Install &amp; usage</h2>
+          <p class="sub">Official Windows x64 NSIS installer from the GitHub releases page.</p>
+          <div class="install-box">
+            <p>
+              <strong>Installer:</strong> <code>Athena_1.0.3_x64-setup.exe</code>
+            </p>
+            <p style="margin-top: 0.75rem">
+              Prerequisites: WebView2 Runtime (included on most Windows 10/11 systems), and a
+              desktop audio output for loopback capture. Settings persist under
+              <code>%APPDATA%\com.dragonzemp.athena\settings.json</code>.
+            </p>
+            <ol style="color: var(--muted); margin: 1rem 0 0; padding-left: 1.2rem">
+              <li>Download the setup EXE from GitHub Releases.</li>
+              <li>Run the installer (v1.0.3 replaces a previous Athena install cleanly).</li>
+              <li>Launch Athena — enable overlay, tune glow / RGB, open screensaver from the title bar.</li>
+              <li>Play music from Spotify, a browser, or any SMTC-capable player.</li>
+            </ol>
+            <p style="margin-top: 1.25rem">
+              Repository:
+              <a href="https://github.com/DragonzEMP/athena-win" target="_blank" rel="noopener noreferrer"
+                >github.com/DragonzEMP/athena-win</a
+              >
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>© 2026 Athena · Windows music visualizer &amp; kinetic lyrics · v1.0.3</p>
+        <div class="credits">
+          <p><strong>Ridwan Ahmed</strong> — Developer</p>
+          <p>
+            <strong>Nur</strong> — Co-creator / Prompt Engineering &amp; Design Partner —
+            <a
+              href="https://deploy-preview-7--ismailmahmud-portfolio.netlify.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              >portfolio</a
+            >
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        const clock = document.getElementById("previewClock");
+        const stage = document.getElementById("glowPreview");
+        function tick() {
+          const n = new Date();
+          clock.textContent = n.toLocaleTimeString(undefined, {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          });
+        }
+        tick();
+        setInterval(tick, 1000);
+
+        let t = 0;
+        function pulse() {
+          t += 0.02;
+          const p = 0.5 + 0.5 * Math.sin(t);
+          stage.style.setProperty("--pulse", String(0.25 + p * 0.55));
+          requestAnimationFrame(pulse);
+        }
+        pulse();
+
+        stage.addEventListener("pointermove", (e) => {
+          const r = stage.getBoundingClientRect();
+          const x = ((e.clientX - r.left) / r.width) * 100;
+          const y = ((e.clientY - r.top) / r.height) * 100;
+          stage.style.setProperty("--spin", String((x + y) * 3.6) + "deg");
+        });
+      })();
+    </script>
+  </body>
+</html>

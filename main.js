@@ -1343,7 +1343,8 @@
       { title: 'DeskBuddy',        url: 'Projects/DeskBuddy.html' },
       { title: 'Lunaria',          url: 'Projects/lunaria-showcase.html' },
       { title: 'Gear Club',        url: 'Projects/Gear%20club.html' },
-      { title: 'Wireless Monitor', url: 'Projects/Wireless.html' }
+      { title: 'Wireless Monitor', url: 'Projects/Wireless.html' },
+      { title: 'Athena',           url: 'Projects/athena-showcase.html' }
     ];
 
     // Keep card href attributes synchronized with projectData
@@ -3573,7 +3574,8 @@
         { type: 'link', text: '• DeskBuddy — Electron + Win32 companion', url: 'Projects/DeskBuddy.html' },
         { type: 'link', text: '• Lunaria v3.0.2 — Android + Windows music', url: 'Projects/lunaria-showcase.html' },
         { type: 'link', text: '• Gear Club — Android 17 / ARM64 patch', url: 'Projects/Gear%20club.html' },
-        { type: 'link', text: '• Wireless Monitor — Windows battery dashboard', url: 'Projects/Wireless.html' }
+        { type: 'link', text: '• Wireless Monitor — Windows battery dashboard', url: 'Projects/Wireless.html' },
+        { type: 'link', text: '• Athena v1.0.3 — Windows visualizer & kinetic lyrics', url: 'Projects/athena-showcase.html' }
       ], 'Open Projects →', '#work'),
       contact: () => withAction([
         { type: 'info', text: 'Reach me directly:' },
@@ -3685,8 +3687,9 @@
         ],
         keywords: { desktop: 6, electron: 5, win32: 5, windows: 3, overlay: 4, tauri: 4, pixijs: 3 },
         reply: () => withAction([
-          { type: 'text', text: 'Desktop is a core lane for me: DeskBuddy is an Electron + PixiJS v8 + Win32 (koffi/uiohook) click-through companion; Wireless Monitor is a Tauri 2 + React peripheral battery dashboard; Lunaria also ships a Windows desktop build with sync & remote control.' },
+          { type: 'text', text: 'Desktop is a core lane for me: DeskBuddy is an Electron + PixiJS v8 + Win32 (koffi/uiohook) click-through companion; Athena is a Tauri 2 + Rust WASAPI visualizer with kinetic lyrics; Wireless Monitor is a Tauri 2 + React peripheral battery dashboard; Lunaria also ships a Windows desktop build with sync & remote control.' },
           { type: 'link', text: '• DeskBuddy', url: 'Projects/DeskBuddy.html' },
+          { type: 'link', text: '• Athena', url: 'Projects/athena-showcase.html' },
           { type: 'link', text: '• Wireless Monitor', url: 'Projects/Wireless.html' }
         ], 'Open Projects →', '#work')
       },
@@ -3767,6 +3770,15 @@
         reply: () => withAction([
           { type: 'text', text: 'Wireless Monitor is a Windows utility that surfaces peripheral battery levels — built with Tauri 2, React, and a C++17 backend.' },
           { type: 'link', text: '• Open Wireless Monitor', url: 'Projects/Wireless.html' }
+        ], 'Open Projects →', '#work')
+      },
+      {
+        id: 'athena',
+        phrases: [['athena'], ['music', 'visualizer'], ['kinetic', 'lyrics'], ['wasapi']],
+        keywords: { athena: 8, visualizer: 4, lyrics: 3, wasapi: 4, lrclib: 3, screensaver: 2 },
+        reply: () => withAction([
+          { type: 'text', text: 'Athena v1.0.3 is my Windows-only music visualizer — WASAPI loopback audio, neon edge overlay, fullscreen kinetic lyrics (LRCLIB), multi-monitor blackout, and Spotify / YouTube Music bridges. Built with Tauri 2 and Rust.' },
+          { type: 'link', text: '• Open Athena showcase', url: 'Projects/athena-showcase.html' }
         ], 'Open Projects →', '#work')
       }
     ];
