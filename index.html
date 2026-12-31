@@ -247,28 +247,27 @@
   </div>
 </section>
 
-<section id="about" class="about-section">
+<section id="about" class="about-section" aria-label="About">
   <div class="wrap">
     <div class="aw-head">
       <span class="aw-label">(01) ABOUT</span>
     </div>
-
-    <!-- Neo-Brutalist Display Tagline with Instrument Serif Italic Accent -->
     <h2 class="about-tagline">
       CURIOUS BY DEFAULT,<br>
       <em>methodical</em> BY TRAINING.
     </h2>
-
-    <!-- Clean, Flat Asymmetric Text Layout -->
     <div class="about-editorial-grid">
       <div class="about-narrative">
-        <p class="about-lead">CSE graduate and Custom Web Developer &amp; UI Designer—I ship bespoke websites and interface systems on a foundation in software engineering and Data Science.</p>
+        <p class="about-lead">CSE graduate of East West University (EWU) and Custom Web Developer &amp; UI Designer—I ship bespoke websites and interface systems on a foundation in software engineering and Data Science.</p>
         <p class="about-body">In client work I pair responsive typography and motion with maintainable frontends. On my own time I build cross-platform software—<strong>DeskBuddy</strong> (Electron + Win32 desktop overlay), <strong>Lunaria</strong> (Android + Windows music ecosystem), and <strong>Gear Club</strong> (ARM64 IL2CPP Android preservation).</p>
-
         <div class="about-spec-strip">
           <div class="spec-cell">
             <span class="spec-k">Degree</span>
             <span class="spec-v">B.Sc. in Computer Science &amp; Engineering</span>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-k">University</span>
+            <span class="spec-v">East West University (EWU)</span>
           </div>
           <div class="spec-cell">
             <span class="spec-k">Focus</span>
@@ -280,7 +279,6 @@
           </div>
         </div>
       </div>
-
       <div class="about-stats-flat">
         <div class="flat-stat-item">
           <span class="flat-stat-num">10<span class="flat-stat-plus">+</span></span>
@@ -289,100 +287,47 @@
         </div>
         <div class="flat-stat-item">
           <span class="flat-stat-num">03<span class="flat-stat-plus">+</span></span>
-          <span class="flat-stat-label">Published Research</span>
-          <span class="flat-stat-sub">Peer-reviewed work in analytics, NLP &amp; health informatics</span>
+          <span class="flat-stat-label">Academic Research Papers</span>
+          <span class="flat-stat-sub">Coursework &amp; research projects in analytics, NLP &amp; health informatics</span>
         </div>
         <div class="flat-stat-item">
-          <span class="flat-stat-num">15<span class="flat-stat-plus">+</span></span>
+          <span class="flat-stat-num">30<span class="flat-stat-plus">+</span></span>
           <span class="flat-stat-label">Client Sites &amp; UIs</span>
           <span class="flat-stat-sub">Delivered custom websites, design systems &amp; product interfaces</span>
         </div>
         <div class="flat-stat-item">
-          <span class="flat-stat-num">100<span class="flat-stat-plus">+</span></span>
-          <span class="flat-stat-label">AI-Assisted Builds</span>
-          <span class="flat-stat-sub">Agentic dev sessions, prompt pipelines &amp; IDE automations</span>
+          <span class="flat-stat-num">05<span class="flat-stat-plus">+</span></span>
+          <span class="flat-stat-label">Stacks &amp; Platforms</span>
+          <span class="flat-stat-sub">Web, Android, Win32, WebGL shaders &amp; cloud deployment</span>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<section id="what-i-do" class="capabilities-section cap-solar-runway" aria-label="Capabilities Orbital Showcase">
+<section id="what-i-do" class="capabilities-section cap-solar-runway cap-bone-stage" tabindex="-1" aria-label="Capabilities Orbital Showcase">
   <div class="cap-solar-sticky">
-    <!-- Scoped Ambient Blooms & Subtle Grain Texture -->
-    <div class="cap-ambient" aria-hidden="true">
-      <div class="cap-aura cap-aura--cyan" id="capAuraCyan"></div>
-      <div class="cap-aura cap-aura--violet" id="capAuraViolet"></div>
-    </div>
     <div class="cap-grain" aria-hidden="true"></div>
 
+    <div class="cap-bone-canvas-wrap" aria-hidden="true">
+      <canvas id="capBoneCanvas"></canvas>
+    </div>
+
     <div class="wrap cap-stage-shell">
-      <!-- Anchored Section Header -->
-      <header class="cap-header">
+      <header class="cap-bone-hud cap-header">
         <div class="aw-head cap-head-row">
           <span class="aw-label">(02) CAPABILITIES</span>
-          <span class="cap-scroll-cue" id="capScrollCue">SCROLL TO ORBIT</span>
+          <span class="cap-scroll-cue" id="capScrollCue">SCROLL TO EXPLORE</span>
         </div>
         <h2 class="cap-display">
           CRAFTED INTERFACES, SYSTEMS &amp; <em>intelligence.</em>
         </h2>
       </header>
 
-      <!-- Main Orbital Split Stage -->
-      <div class="cap-orbital-stage">
-        <!-- Left: Tilted Solar System / Orbital Centerpiece -->
-        <div class="cap-solar-viewport" aria-label="Interactive Orbital Navigation">
-          <div class="cap-solar-system" id="capSolarSystem">
-            <div class="cap-orbit-plane" aria-hidden="true">
-              <div class="cap-orbit-ring cap-orbit-ring--outer"></div>
-              <div class="cap-orbit-ring cap-orbit-ring--mid"></div>
-              <div class="cap-orbit-ring cap-orbit-ring--inner"></div>
-            </div>
+      <span class="cap-core-index visually-hidden" id="capCoreIndex" aria-hidden="true">01</span>
 
-            <div class="cap-solar-core" aria-hidden="true">
-              <div class="cap-core-halo"></div>
-              <div class="cap-core-sphere"></div>
-              <span class="cap-core-index" id="capCoreIndex">01</span>
-            </div>
-
-            <div class="cap-orbit-nodes" id="capOrbitNodes" role="tablist" aria-label="Select capability">
-              <button type="button" class="cap-orbit-node" data-index="0" role="tab" aria-selected="true">
-                <span class="cap-node-dot"></span>
-                <span class="cap-node-code">01</span>
-                <span class="cap-node-name">Web Dev</span>
-              </button>
-              <button type="button" class="cap-orbit-node" data-index="1" role="tab" aria-selected="false">
-                <span class="cap-node-dot"></span>
-                <span class="cap-node-code">02</span>
-                <span class="cap-node-name">UI Design</span>
-              </button>
-              <button type="button" class="cap-orbit-node" data-index="2" role="tab" aria-selected="false">
-                <span class="cap-node-dot"></span>
-                <span class="cap-node-code">03</span>
-                <span class="cap-node-name">Desktop</span>
-              </button>
-              <button type="button" class="cap-orbit-node" data-index="3" role="tab" aria-selected="false">
-                <span class="cap-node-dot"></span>
-                <span class="cap-node-code">04</span>
-                <span class="cap-node-name">Android</span>
-              </button>
-              <button type="button" class="cap-orbit-node" data-index="4" role="tab" aria-selected="false">
-                <span class="cap-node-dot"></span>
-                <span class="cap-node-code">05</span>
-                <span class="cap-node-name">Systems</span>
-              </button>
-              <button type="button" class="cap-orbit-node" data-index="5" role="tab" aria-selected="false">
-                <span class="cap-node-dot"></span>
-                <span class="cap-node-code">06</span>
-                <span class="cap-node-name">Data &amp; AI</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right: Single Active Topic + Semi-Transparent Prev/Next Orbital Flow -->
-        <div class="cap-topic-viewport" id="capTopicViewport" aria-live="polite">
-          <article class="cap-topic-card" data-topic="0" tabindex="0">
+      <div id="capSkillHud" role="tablist" aria-label="Capabilities">
+          <article class="cap-float-panel cap-topic-card is-active" data-topic="0" tabindex="0">
             <div class="cap-topic-meta">
               <span class="cap-topic-num">(01)</span>
               <span class="cap-topic-sub">BESPOKE SITES &amp; FULL-STACK PLATFORMS</span>
@@ -401,7 +346,7 @@
             </div>
           </article>
 
-          <article class="cap-topic-card" data-topic="1" tabindex="0">
+          <article class="cap-float-panel cap-topic-card" data-topic="1" tabindex="0">
             <div class="cap-topic-meta">
               <span class="cap-topic-num">(02)</span>
               <span class="cap-topic-sub">DESIGN SYSTEMS &amp; VISUAL CRAFT</span>
@@ -420,7 +365,7 @@
             </div>
           </article>
 
-          <article class="cap-topic-card" data-topic="2" tabindex="0">
+          <article class="cap-float-panel cap-topic-card" data-topic="2" tabindex="0">
             <div class="cap-topic-meta">
               <span class="cap-topic-num">(03)</span>
               <span class="cap-topic-sub">ELECTRON, WIN32 DWM &amp; 2D GRAPHICS</span>
@@ -439,7 +384,7 @@
             </div>
           </article>
 
-          <article class="cap-topic-card" data-topic="3" tabindex="0">
+          <article class="cap-float-panel cap-topic-card" data-topic="3" tabindex="0">
             <div class="cap-topic-meta">
               <span class="cap-topic-num">(04)</span>
               <span class="cap-topic-sub">KOTLIN, JETPACK COMPOSE &amp; MATERIAL 3</span>
@@ -458,7 +403,7 @@
             </div>
           </article>
 
-          <article class="cap-topic-card" data-topic="4" tabindex="0">
+          <article class="cap-float-panel cap-topic-card" data-topic="4" tabindex="0">
             <div class="cap-topic-meta">
               <span class="cap-topic-num">(05)</span>
               <span class="cap-topic-sub">ARM64 BINARY PATCHING &amp; SMALI JNI</span>
@@ -477,7 +422,7 @@
             </div>
           </article>
 
-          <article class="cap-topic-card" data-topic="5" tabindex="0">
+          <article class="cap-float-panel cap-topic-card" data-topic="5" tabindex="0">
             <div class="cap-topic-meta">
               <span class="cap-topic-num">(06)</span>
               <span class="cap-topic-sub">PREDICTIVE MODELS &amp; AGENTIC WORKFLOWS</span>
@@ -494,10 +439,8 @@
               <span>Predictive Analytics</span>
             </div>
           </article>
-        </div>
       </div>
 
-      <!-- Bottom Controls & Orbital Progress -->
       <footer class="cap-controls">
         <div class="cap-ctrl-buttons">
           <button type="button" class="cap-ctrl-btn" id="capPrevBtn" aria-label="Previous capability">
@@ -807,12 +750,10 @@
           <span>guest@fahim-portfolio: ~</span>
         </div>
         <div class="term-body" id="termBody" role="log" aria-live="polite">
-          <div id="termHistory">
-            <p class="tl tl-system">Welcome to Fahim's terminal v2.0. Type <span class="tl-accent">help</span> to view available commands.</p>
-          </div>
+          <div id="termHistory"></div>
           <label class="tl tl-in" for="termInput">
             <span class="tp">$</span>
-            <input type="text" id="termInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type help..." aria-label="Terminal command input" />
+            <input type="text" id="termInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Ask me anything…" aria-label="Terminal command input" />
           </label>
         </div>
         <div class="term-quick" role="group" aria-label="Quick commands">
@@ -952,6 +893,7 @@
                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
               </svg>
             </button>
+            <span class="err" id="contactSubmitErr" role="alert"></span>
           </div>
 
           <!-- Done State Overlay -->
@@ -1011,7 +953,6 @@
         <li><a href="#terminal">Terminal</a></li>
         <li><a href="#contact">Contact</a></li>
         <li><a href="https://github.com/DragonzEMP" target="_blank" rel="noopener">GitHub</a></li>
-        <li><a href="https://linkedin.com/in/" target="_blank" rel="noopener">LinkedIn</a></li>
       </ul>
     </div>
   </div>
